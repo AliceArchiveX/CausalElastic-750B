@@ -1,244 +1,243 @@
 # CausalElastic-750B
 
-[English](./README_EN.md) | 简体中文
+English | [简体中文](./README_CN.md)
 
-**在消费级电脑上直跑官方原版 `DeepSeek-V4.1-Flash-1214`（748B / `475.26 GiB`）——无需 `1–2 bit` 极低比特量化，全 40 层 `3.50 bpw` 从 8 GB 消费级显卡起步：思考模式实测解码 `4.4–5.8 tok/s`（32 GB 内存）/ `6.4–7.2 tok/s`（64 GB 内存，温态平路 `13.1 tok/s`；8 题含读题端到端约 `3.87 / 4.81 tok/s`），质量接近原版（可选 `0%` 压缩原生原精度对照），随显存与内存自动向上扩展。**
+**Run the official `DeepSeek-V4.1-Flash-1214` (748B / `475.26 GiB`) checkpoint directly on consumer PCs — no ultra-low `1–2 bit` GGUF downloads: all-40L `3.50 bpw` starting from an 8 GB consumer GPU at `4.4–5.8 tok/s` (32 GB RAM) / `6.4–7.2 tok/s` (64 GB RAM) decode in thinking mode (`13.1 tok/s` warm flat road; `3.87 / 4.81 tok/s` end-to-end incl. prefill on 8 prompts), near-original quality (plus optional `0%`-compression native `MXFP4` parity), scaling automatically with higher VRAM and host RAM.**
 
-- **直读官方原盘，零额外门槛**：**不下载第三方二次量化权重**，**不改写官方原盘任何一个字节**，**默认 `0 GB` 额外硬盘缓存**。直接只读挂载官方 `475.26 GiB` `MXFP4` safetensors，`20–34 秒`直启，支持完全断网（飞行模式）运行。
-- **开箱即用，硬件越好越快越准**：8 GB + 32 GB / 64 GB 是已完成端到端验证的入门起跑线；**在 16 GB / 24 GB / 32 GB 显存（如 RTX 4080 / 4090 / 5090）及 64–512 GB 内存的家用或工作站主机上，引擎会自动把更多动态 GPU 热核专家与更高精度注意力常驻显存，并扩大内存驻留池（`--strict-exact` 与 512 GB 档保持全量 `0%` 压缩原生 `MXFP4`）**——硬件配置越高，读盘越少、速度越快，输出也越接近严格原版。
-- **完整推理能力**：支持全 40 层路由、原生思考强度（`20 / 50 / 75 / 100`）、并发工具调用、最高 1M 分级上下文、三种运行档位一键切换（`自适应 ↔ 速览` 0 毫秒秒切），以及标准 OpenAI 兼容 `/v1` 接口（可直接接入 OpenCode / Cline / DeepSeek Harness 等编程 Agent）。
+- **Direct official read, zero extra downloads**: **No third-party quantized downloads**, **0 bytes modified** on your official `475.26 GiB` `MXFP4` safetensors, and **0 GB of extra disk cache** by default. Cold-boots in `20–34 s` and runs completely offline in Airplane Mode.
+- **Scales up cleanly with better hardware**: 8 GB + 32 GB / 64 GB is the verified entry baseline. On **16 / 24 / 32 GB GPUs (e.g. RTX 4080 / 4090 / 5090)** and **64–512 GB RAM**, the engine automatically packs significantly more **dynamic GPU Hot-Hub experts** and higher-precision attention into VRAM while expanding resident host RAM (`--strict-exact` and `512 GB` workstations keep all **untouched 0%-compression `MXFP4`** experts) — higher-spec hardware means fewer disk reads, faster throughput, and output even closer to strict original precision.
+- **Full inference features**: Full 40-layer routing, native thinking-effort control (`20 / 50 / 75 / 100`), parallel tool calling, tiered 1M context architecture, one-click switching across 3 operating modes (`Adaptive ↔ Preview` in 0 ms), and a standard OpenAI-compatible `/v1` API (works with OpenCode, Cline, DeepSeek Harness, etc.).
 
-*(说明：引擎之所以采用非均匀 40 层驻留、7 层脊柱保护、14 层并行与 `K256` 骨架池，源于我们对 `748B` 工作集与专家内神经元分布的实测解剖；仓库也保留了独立的 3D 实时路由浏览器（含接入本地模型后的真实 `MXFP4` 权重切片显微镜）。只关心本地跑模型可直接跳过，解剖实测见文末 [附录](#附官方-748b-内部指纹与解剖实测)。)*
+*(Note: the engine's non-uniform 40-layer residency, 7 spine layers, 14-layer parallel overlap, and `K256` periphery skeleton pool grew out of direct profiling of `748B`'s working set and intra-expert neuron structure. The repo also includes a standalone 3D live-routing viewer with a read-only `MXFP4` weight-slice microscope. Feel free to skip the anatomy details in the [Appendix](#appendix-official-748b-internal-fingerprints--anatomy) if you only want to run the model.)*
 
-![DeepSeek-V4.1-Flash 748B 40 层 15,360 专家 3D 因果浏览器](./assets/atlas_3d_overview.png)
-*▲ 仓库内置的离线单文件 3D 因果浏览器（`atlas/global_causal_3d_explorer_v41.html`）：40 层 × 384 专家共 15,360 颗路由专家 + L1/L14 双环 196B Engram，接入本地服务后可直接实时对话与切换档位。*
+![DeepSeek-V4.1-Flash 748B 40-Layer 15,360-Expert 3D Causal Atlas](./assets/atlas_3d_overview.png)
+*▲ Standalone offline 3D Causal Atlas (`atlas/global_causal_3d_explorer_v41.html`): all 40 layers × 384 routed experts (15,360 total) plus the dual L1/L14 196B Engram rings. Connect to the local server for live chat and instant mode switching.*
 
 ---
 
-## 三种运行档位（网页端一键切换 · 硬件内存自动适配）
+## Three Operating Modes (Web UI Switching · Auto RAM Scaling)
 
-启动后引擎会自动识别你的主机内存档位（`32 GB / 64 GB / 128 GB / 512 GB`）与显存大小，并在网页端提供 **3 个用途分明的运行档位**（`自适应 ↔ 速览` 共享常驻内存 **0 毫秒秒切**；切至 `严格原精度对照` 会重载常驻 CPU 内存池）：
+The server auto-detects your host RAM (`32 / 64 / 128 / 512 GB`) and free VRAM, and exposes **3 clearly scoped modes** in the Web UI (`Adaptive ↔ Preview` share resident RAM for an **instant 0 ms switch**; switching to `Strict Original Precision` reloads resident CPU RAM slabs):
 
-| 运行档位 | 默认状态 | 实测速度（8 GB 消费级显卡） | 真实用途与边界 |
+| Mode | Default | Measured Speed (8 GB Consumer GPU) | Intended Use & Honest Boundary |
 | --- | :---: | --- | --- |
-| **🔬 严格原精度对照档**（`exact` / `--strict-exact`） | 可选 | `2.48–2.55 tok/s`（64 GB）<br>`1.79 tok/s`（32 GB） | 全 40 层 Exact Top-6 完整路由；网页切换会重载 CPU 内存池，启动加 `--strict-exact` 可使全部 **MoE 专家权重**（内存与 GPU 热核）保持 **`0%` 压缩原生 `MXFP4_RAW`**（`>= 11.5 GiB` 显存下注意力同时为原生 `all_fp8`；`8 GB` 显存默认启用 `diet_balanced`，将非核心层 `32/40` 的 `q_b/o_a/o_b` 与共享专家量化为 INT4，`0.000000` 指同注意力预设下的逐比特对照）。**适合科研基线对照与严格消融核验。** |
-| **⚡ 动态精度自适应档**（`turbo_lossy`） | **默认** | `5.27–6.27 tok/s`（64 GB，平路 `11.9–13.1`，思考后回写代码可达 `11.92`）<br>`4.07–4.95 tok/s`（32 GB，平路 `6.8–8.5`）<br>思考模式优化见下文 `1d`（解码 `64 GB` `6.37–7.22`、`32 GB` `4.42–5.78 tok/s`，8 题总耗时 **`-30.5% / -33.3%`**） | **常规对话、思考、画图/代码与电路消融推荐档。** 相对严格原精度存在轻度精度折中（64 GB 明显高于 32 GB）；同官方 `13.9K` 思考链复现 `2,757` 词 SVG 实测与官方原图 `100.0000%` 逐像素一致。 |
-| **🧪 零读盘电路速览档**（`preview`） | **默认关闭** | 温态短中文 **`12.59 tok/s`**（64 GB）<br>**`12.15 tok/s`**（32 GB） | 关闭拐点原盘纠偏（纯 `0-SSD`，解码期 `0` 同步盘读）。**仅用于快速验机、观察 3D 路由灯效与短句闲聊，不用于写代码或长任务**（冷切代码会出错词/32 GB 会早停）。开启后每条回复卡片内固定附带提示角标。 |
+| **Strict Original Precision** (`exact` / `--strict-exact`) | Optional | `2.48–2.55 tok/s` (64 GB)<br>`1.79 tok/s` (32 GB) | Full 40-layer Exact Top-6 routing; switching in the Web UI reloads CPU RAM slabs, while launching with `--strict-exact` keeps all **MoE expert weights** (RAM and GPU Hot-Hubs) in **0%-compression native `MXFP4_RAW`** (`>= 11.5 GiB` VRAM also uses native `all_fp8` attention; `8 GB` defaults to `diet_balanced`, quantizing `q_b/o_a/o_b` and shared experts to INT4 on the `32/40` non-core layers; `0.000000` is bit-exact under the same attention diet). **For research baselines and strict ablation checks.** |
+| **Dynamic-Precision Adaptive** (`turbo_lossy`) | **Default** | `5.27–6.27 tok/s` (64 GB, flat `11.9–13.1`, post-think code writeout up to `11.92`)<br>`4.07–4.95 tok/s` (32 GB, flat `6.8–8.5`)<br>Thinking-mode opt. in `1d` below (`64 GB` `6.37–7.22`, `32 GB` `4.42–5.78 tok/s` decode; 8-prompt wall-clock **`-30.5% / -33.3%`**) | **Recommended for regular chat, thinking, SVG/code, and ablation.** Has a modest precision trade-off vs strict exact (64 GB is substantially closer than 32 GB); reproduces the official `2,757`-token SVG with `100.0000%` pixel identity when given the same `13.9K` thinking trace. |
+| **0-SSD Circuit Preview** (`preview`) | **Off by default** | Warm short ZH **`12.59 tok/s`** (64 GB)<br>**`12.15 tok/s`** (32 GB) | Disables disk-backed gate verification (`tau=0`, pure `0-SSD`). **Only for fast smoke tests, watching 3D routing, and brief warm chat — NOT for coding or long tasks** (cold code jumps cause typos on 64 GB and early loop-stop on 32 GB). Every reply card carries a permanent watermark banner. |
 
-### 核心机制（动态精度自适应档）
-- **全 40 层均质高精度 + 在线淘汰 Top-256 外围骨架池（0 GB 额外磁盘缓存）**：直接从只读官方 `475.26 GiB` `MXFP4` 分片按内存档位在线 SIMD 构建驻留槽位——**32 GB–256 GB 全线统一运行全 40 层 `3.50 bpw`（`ALL_Q3_G64`，每 64 权重 `3-bit` 权重 + `2×fp16` 缩放/偏置 = `28 B/64w`，单专家 `14.77 MiB`，全模型 `~221.5 GiB`）**，并从中划出约 `16%` 槽位（单机上限 `400` 完整槽 = `3,600` 颗 `K256`）换取 **9 倍**容量的 `Top-256` 外围骨架池（`FMT_Q3_K256`，单颗仅 `1.64 MiB` = 完整专家精确 `1/9`，总内存占用不变）：被淘汰的完整专家按在线激活 EMA 零重压缩裁剪为 Top-256 神经元存入隔离表，仅在 S=1 快车道内补全（绝不混入 Exact / Tier 1 / Tier 2 核验）。**512 GB 工作站自动保持全量 `4.25 bpw` 原盘 `MXFP4` 0% MoE 压缩**。
-- **动态 GPU 热枢纽（与内存格式对齐，默认 `3.50 bpw` / 严格原精度 `4.25 bpw MXFP4`）**：默认自适应档下自动将剩余空闲显存填满与内存格式对齐的 **`3.50 bpw` 动态 GPU 热枢纽**（8 GB 显卡实测 **`110` 颗** / `1.60 GiB`，12–80 GB 显卡按分配器梯度单调扩展至约 `365–4,833` 颗），并在每轮对话间直接从主内存动态换入高频热点专家（无需重读 SSD，每轮实测 `72–143` 次动态换入，单卡 8 GB 显存即可达到 **`24.9%–34.8%`** GPU 热核命中率）；启动加 `--strict-exact` 或 512 GB 工作站档时自动切换为 **`4.25 bpw` 原盘无损 `MXFP4` GPU 热枢纽**。
-- **两级置信度拐点分流 + 质量守卫 + 零转码临时原精度准入 + 异步慢滴灌**：
-  - **快车道与词类门控（基线与 `</think>` 后正文规则；默认自适应档在 `<think>` 内另启用下文 `1d` 分档门控）**：笃定词（`margin >= 1.2`）走驻留快车道；基线仅在 Rank-1/Rank-2 同为纯标点/空白/分隔符时放宽至 `0.50×tau = 0.60`，**正文/代码/SVG 阶段全程锁死完整 `tau = 1.2`**。**64 GB+（`>= 1,800` 完整槽）**启用纯 `0-SSD` 快车道（`min_k=0, mass_floor=0.0`），并叠加**按平均路由覆盖率 `mean_mass` 动态收紧的质量守卫**（`< 0.30` 要求 `margin >= 4.5`、`< 0.42` 要求 `>= 3.0`、`< 0.52` 要求 `>= 2.0`，且由 `S=1` 与 `Suffix-PLD (S=5)` 共享，冷启动 `< 0.38` 时自动暂停 `S=5` 草稿），防止冷切换时盲目放行错词；**32 GB 档（`< 1,800` 槽）**保留 `min_k=1` + 7 层脊柱（`L0, 1, 2, 14, 15, 38, 39`）+ 基线 `35%` 质量底线（默认自适应档开启 `think_fast_gate` 时降为 `0%`，详见 `1d`）。
-  - **两级拐点复核（Tier 1 → Tier 2）**：触发破门的词先走 **Tier 1 快审**（7 层核心脊柱 `Top-3` + 其余层 `Top-1` + `50%` 完整专家质量底线，期间关闭非原盘投机预取避免 NVMe 争抢），仅在确认后仍犹豫（`margin < 0.45`）或翻转后不够笃定（`< 0.90`）时升格 **Tier 2 全 40 层 Exact Top-6**（`<think>` 内默认阈值见 `1d`）。
-  - **零转码临时原精度 `MXFP4_RAW` 准入（2-hit + 每 256 词衰减）**：破门期间首次未命中的冷门专家直接以只读原盘 **`MXFP4_RAW`** 临时算完（0 转码、0% 量化误差、0 主内存淘汰，实测拦截 **`61.9%–81.0%`** 一次性冷未命中）；仅第 2 次命中才晋升进常驻 `3.50 bpw` 池，且每 256 词对命中计数做一次衰减（`>>= 1`），防止长程生成计数饱和导致缓存冲刷。
-  - **零抢占异步慢滴灌 + `prompt_mass` 预种**：单条低优先级后台线程仅做纯 NVMe DMA 读取；`N >= 8` 提示词均走零淘汰流式预填充，结束后将每层 Top-6 缺失专家预种进滴灌队列，主线程在字间空隙批量转码入池。
-  - **双阶段采样稳定器**：思考阶段保持官方原生 `T=1.0, top_p=0.95`，`</think>` 闭合进入正文/代码/SVG 后自动收紧至 **`T=0.25, top_p=0.90`**；**全阶段保持 `repetition_penalty = 1.0` 对齐官方推荐**（避免惩罚单 token 坐标与小数点 `.`，复读由 `echo_repeat` 与退化循环检测兜底）。
+### Core Mechanics (Dynamic-Precision Adaptive Mode)
+- **Uniform 40-Layer High Precision + Online-Evicted Top-256 Periphery Pool (0 GB Extra Disk Cache)**: Streams official `MXFP4` shards directly and builds resident SIMD slots on the fly — **32–256 GB PCs uniformly run all 40 layers at `3.50 bpw` (`ALL_Q3_G64`: 3-bit weights + `2×fp16` scale/min per 64 weights = `28 B/64w`, `14.77 MiB`/expert, `~221.5 GiB` full model)**, carving `~16%` of full slots (capped at `400` full slots = `3,600` `K256` slots) into **9×** as many Top-256 periphery skeleton slots (`FMT_Q3_K256`, `1.64 MiB` each = exact `1/9` of a full expert; identical RAM footprint). Evicted full experts are zero-recompress compacted by online activation EMA into an isolated table used only in the S=1 fast corridor (never inside Exact / Tier 1 / Tier 2 verification). **512 GB workstations keep all 15,360 experts in untouched `4.25 bpw` native `MXFP4` (0% MoE compression)**.
+- **Dynamic GPU Hot-Hubs (RAM-Matched `3.50 bpw` Default / Untouched `4.25 bpw MXFP4` in Strict Exact)**: In default adaptive mode, spare VRAM automatically fills with **RAM-matched `3.50 bpw` dynamic GPU Hot-Hubs** (**`110` slots** / `1.60 GiB` measured on 8 GB GPUs, scaling monotonically to `~365–4,833` computed slots on 12–80 GB GPUs). Between turns, hot experts promote directly from host RAM over PCIe without re-reading the SSD (`72–143` live swaps/turn, reaching **`24.9%–34.8%`** GPU hub hit rate on an 8 GB GPU). Launching with `--strict-exact` or on a `512 GB` workstation automatically uses **untouched `4.25 bpw` native `MXFP4` GPU Hot-Hubs**.
+- **Two-Stage Confidence-Gated Escalation + Mass-Aware Guard + Transient `MXFP4_RAW` + Async Drip**:
+  - **Fast Corridor & Token-Class Gate (baseline & post-`</think>` rules; default Adaptive adds `1d` draft gating inside `<think>`)**: Confident tokens (`margin >= 1.2`) glide on the resident corridor; baseline `0.50×tau = 0.60` punctuation relaxation applies only to pure punctuation/whitespace pairs, while **final answer / code / SVG tokens stay locked at full `tau = 1.2`**. **64 GB+ (`>= 1,800` full slots)** enables a pure `0-SSD` fast corridor (`min_k=0, mass_floor=0.0`) paired with a **mass-aware `mean_mass` guard** (`< 0.30` requires `margin >= 4.5`, `< 0.42` requires `>= 3.0`, `< 0.52` requires `>= 2.0`), shared by both `S=1` and `Suffix-PLD (S=5)` (and pausing `S=5` drafts while cold `< 0.38`). **32 GB (`< 1,800` slots)** keeps `min_k=1` + the 7-layer spine (`L0, 1, 2, 14, 15, 38, 39`) + a baseline `35%` mass floor (lowered to `0%` when default `think_fast_gate` is enabled; see `1d`).
+  - **Two-Stage Escalation (Tier 1 → Tier 2)**: Gated tokens confirm with **Tier 1** (`e7=3, mid=1, mf=0.50` full-expert mass, with non-raw speculative lookahead disabled during breakouts to avoid NVMe contention), escalating to **Tier 2 Full 40-Layer Exact Top-6** only if `margin < 0.45` (confirm) or `< 0.90` (flip) — see `1d` for default `<think>` thresholds.
+  - **Zero-Transcode Transient `MXFP4_RAW` Admission (2-Hit + 256-Token Decay)**: First-strike cold misses during breakouts execute transiently at untouched **`MXFP4_RAW`** (0 transcode, 0% quantization error, 0 Main RAM eviction; filtering **`61.9%–81.0%`** of one-shot misses). Only recurring 2nd-hit misses promote into `3.50 bpw` RAM, and miss counts decay (`>>= 1`) every 256 tokens so long generations never saturate.
+  - **Async DMA Drip-Warming + `prompt_mass` Seeding**: One below-normal-priority thread performs pure NVMe DMA reads only; prompts with `N >= 8` take zero-eviction streaming prefill and seed their per-layer top-6 missing `prompt_mass` experts into the drip queue, batch-transcoded between tokens by the main thread.
+  - **Dual-Phase Sampling Stabilizer**: Keeps official `T=1.0, top_p=0.95` inside `<think>` and tightens automatically to **`T=0.25, top_p=0.90`** once `</think>` closes; keeps **`repetition_penalty = 1.0`** in both thinking and chat modes (matching official DeepSeek-V4.1 so single-token coordinates and `.` are never penalized; runaway loops are guarded by `echo_repeat` and degenerate-loop detection).
 
 ---
 
-## 实测成绩（单张 8 GB 消费级显卡 · 零额外磁盘缓存 · 官方 475 GB 原盘直读）
+## Measured Benchmarks (Single 8 GB Consumer GPU · 0 GB Extra Disk Cache · Direct Official 475 GB Read)
 
-以下全部为挂载完整官方只读 `DeepSeek-V4.1-Flash-1214`（`475.26 GiB`，48/48 分片零字节改写、**0 GB 额外磁盘缓存**）的**独立子进程真实端到端实测数据**：
+Every number below was measured end-to-end in isolated fresh subprocesses directly off untouched read-only `DeepSeek-V4.1-Flash-1214` (`475.26 GiB`, 48/48 shards unmodified, **0 GB extra disk cache**):
 
-### 1. 默认动态精度自适应档 / 零读盘速览档 / 严格原精度对照
+### 1. Adaptive vs Circuit Preview vs Strict Native `MXFP4` Baseline
 
-| 档位 / 内存封顶 | 驻留精度架构（0 GB 额外磁盘缓存） | 原盘直启 | 48-token 纯 `0-SSD` 精度（跨 500T 冲刷后，vs 原盘 Top-6） | 实测解码速度（150–200T 跨领域） | 峰值 RSS / VRAM | 关键稳定性指标 |
+| Mode / RAM Profile | Resident Precision Stack (0 GB Extra Cache) | Direct Boot | 48-Token Pure `0-SSD` Parity (Post-500T Churn, vs Native Top-6) | Measured Decode Speed (150–200T Cross-Domain) | Peak RSS / VRAM | Key Stability Metrics |
 | --- | --- | --- | --- | --- | --- | --- |
-| **64 GB · 默认自适应 (`44G` 封顶)** | **全 40 层 `3.50 bpw`（`2,245` 完整）+ `3,600` `K256`（共 `5,845` 槽）** + `110` 颗 `3.50 bpw` 动态 GPU 热核 + `0-SSD` 快车道 + 质量守卫 + 临时 `MXFP4_RAW` + 异步慢滴灌 | **`33.8 s`** | 关门控 **`K256=ON`**：**`Top-1 = 100.00%`**（`48/48`），**`meanKL = 0.02317`**，`maxKL = 0.301` *(较 `K256=OFF` `0.12483` 降 **`5.39×`**)* | **对话 SVG**：**`6.08 tok/s`**（平路 **`13.08`**）<br>**对话中文**：**`6.27 tok/s`**（平路 **`12.97`**，`TTFT 8.0 s`）<br>**冷切思考（首 150 词）**：**`5.27 tok/s`**（平路 **`11.92`**，纠正 `12` 次翻转） | **`39.27 GiB`** / **`6.69 GiB`** | 严格 `<= 44.0 GiB`；动态 GPU 热核命中 **`29.0%–32.0%`**（每轮 `78–143` 次换入），`0` I/O 错误 |
-| **32 GB · 默认自适应 (`22G` 封顶)** | **全 40 层 `3.50 bpw`（`954` 完整）+ `1,629` `K256`（共 `2,583` 槽）** + `110` 颗 `3.50 bpw` 动态 GPU 热核 + 脊柱底线 + 临时 `MXFP4_RAW` + 异步慢滴灌 | **`20.2 s`** | 关门控 **`K256=ON`**：**`Top-1 = 68.75%`**（`33/48`），**`meanKL = 1.16624`**，`maxKL = 5.168` *(较 `K256=OFF` `2.33474` 降 **`2.00×`**)* | **对话 SVG**：**`4.95 tok/s`**（平路 **`7.74`**）<br>**对话中文**：**`4.70 tok/s`**（平路 **`8.48`**，`TTFT 9.2 s`）<br>**冷切思考（首 150 词）**：**`4.07 tok/s`**（平路 **`6.78`**，纠正 `7` 次翻转） | **`21.23 GiB`** / **`6.69 GiB`** | 严格 `<= 22.0 GiB`；动态 GPU 热核命中 **`24.9%–34.8%`**（每轮 `72–143` 次换入），`0` I/O 错误 |
-| **零读盘电路速览 (`preview`)** | 关闭拐点纠偏（`tau=0` 纯 `0-SSD`；64 GB `max_k=4` 开 14L 并行，32 GB `max_k=6` 关并行） | 0 ms 秒切 | 仅用于验机与看 3D 路由，不做质量承诺 | **64 GB 温态短中文**：**`12.59 tok/s`**（`TTFT 7.4 s`，通顺流畅）<br>**32 GB 温态短中文**：**`12.15 tok/s`**（`TTFT 8.9 s`，通顺可读） | 同上 | 解码期 `0` 同步盘读（GPU 热核命中 `24.1%–25.2%`）；**冷切 Python 代码** *(独立专项测)*：64 GB 会出错词（`11.67 tok/s`），32 GB 会触发复读保护早停（`12` 词） |
-| **严格原精度对照 (`--strict-exact`)** | 15,360 颗 **MoE 专家 0% 压缩原生 `MXFP4_RAW`** + 全 40 层 Exact Top-6 + `4.25 bpw` 无损 GPU 热核 *(8 GB 注意力为 `diet_balanced` INT4)* | **`28.1 s`** | **`0.000000` 逐比特一致**（同注意力预设基线） | **`2.48–2.55 tok/s`**（64 GB） / **`1.79 tok/s`**（32 GB） | `42.3 GiB` / `6.35 GiB` | 与同注意力预设逐层前向 `0.000000` 一致 |
+| **64 GB · Default Adaptive (`44G` Sealed)** | **All-40L `3.50 bpw` (`2,245` full) + `3,600` `K256` (`5,845` total)** + `110` dynamic `3.50 bpw` GPU Hubs + `0-SSD` corridor + mass-aware guard + transient `MXFP4_RAW` + Async Drip | **`33.8 s`** | Ungated **`K256=ON`**: **`Top-1 = 100.00%`** (`48/48`), **`meanKL = 0.02317`**, `maxKL = 0.301` *(**`5.39×`** lower than `K256=OFF` `0.12483`)* | **Chat SVG**: **`6.08 tok/s`** (flat **`13.08`**)<br>**Chat ZH**: **`6.27 tok/s`** (flat **`12.97`**, `TTFT 8.0 s`)<br>**Cold-Switch Think (1st 150T)**: **`5.27 tok/s`** (flat **`11.92`**, `12` flips corrected) | **`39.27 GiB`** / **`6.69 GiB`** | Sealed `<= 44.0 GiB`; dynamic GPU hub hit rate **`29.0%–32.0%`** (`78–143` swaps/turn); `0` I/O errors |
+| **32 GB · Default Adaptive (`22G` Sealed)** | **All-40L `3.50 bpw` (`954` full) + `1,629` `K256` (`2,583` total)** + `110` dynamic `3.50 bpw` GPU Hubs + spine floor + transient `MXFP4_RAW` + Async Drip | **`20.2 s`** | Ungated **`K256=ON`**: **`Top-1 = 68.75%`** (`33/48`), **`meanKL = 1.16624`**, `maxKL = 5.168` *(**`2.00×`** lower than `K256=OFF` `2.33474`)* | **Chat SVG**: **`4.95 tok/s`** (flat **`7.74`**)<br>**Chat ZH**: **`4.70 tok/s`** (flat **`8.48`**, `TTFT 9.2 s`)<br>**Cold-Switch Think (1st 150T)**: **`4.07 tok/s`** (flat **`6.78`**, `7` flips corrected) | **`21.23 GiB`** / **`6.69 GiB`** | Sealed `<= 22.0 GiB`; dynamic GPU hub hit rate **`24.9%–34.8%`** (`72–143` swaps/turn); `0` I/O errors |
+| **0-SSD Circuit Preview (`preview`)** | Gate disabled (`tau=0`, pure `0-SSD`; 64 GB `max_k=4` + 14L par, 32 GB `max_k=6` seq) | 0 ms switch | Smoke-test / 3D routing only; no quality guarantee | **64 GB warm short ZH**: **`12.59 tok/s`** (`TTFT 7.4 s`, fluent)<br>**32 GB warm short ZH**: **`12.15 tok/s`** (`TTFT 8.9 s`, readable) | Same as above | `0` sync SSD reads during decode (GPU hub hit `24.1%–25.2%`); **cold Python jump** *(dedicated check)*: syntax typos on 64 GB (`11.67 tok/s`), early loop-stop on 32 GB (`12` tokens) |
+| **Strict Baseline (`--strict-exact`)** | All 15,360 **MoE experts 0%-compression native `MXFP4_RAW`** + full 40-layer Exact Top-6 + untouched `4.25 bpw` GPU Hubs *(8 GB uses `diet_balanced` INT4 attention)* | **`28.1 s`** | **`0.000000` bit-exact** (same attention diet) | **`2.48–2.55 tok/s`** (64 GB) / **`1.79 tok/s`** (32 GB) | `42.3 GiB` / `6.35 GiB` | Bit-exact `0.000000` parity with layer-outer reference |
 
-#### 1b. 同官方思考链长上下文复现验证（64 GB · 默认自适应档 · `14K` 上下文）
-为区分“思考长度差异”与“引擎本身精度”，我们将官方单次盲画 `low (50)` 产生的完整 **`13,875` token** 思考链（清洗网页复制标签并含 prompt 与 `</think>` 后共 `13,987` token）原样预填充进 **64 GB 默认自适应档（`44.0 GiB` 封顶、0 GB 额外缓存）**，仅让本地引擎续写最终 `2,757` token 的 SVG：
-- **14K 无损预填充**：`13,987` token 用时 **`426.9 s`（`32.8 tok/s`）**，首字 `'<'` 概率 `0.99941`；
-- **正文生成速度**：`2,757` token 用时 **`231.3 s`（`11.92 tok/s`，中段峰值 `16.66 tok/s`）**，破门率仅 **`1.6%`（`43 / 2,757`，`T2 = 14`，`T1→T2 = 1`）**，`Suffix-PLD` 命中 `82.5%`（`avg 4.25`），瞬态原盘占比 **`81.0%`（`2,386 / 2,946`）**，`PeakRSS = 43.55 GiB` / `PeakVRAM = 6.859 GiB`；
-- **严格一致性**：`xml_ok = True`（`102 / 102` 标签），忽略注释/缩进与属性顺序后的规范化 XML 差异 **`0` 行**，与官方单次原图在 `1200 × 800 × 3` 上逐像素 **`100.0000%` 一致（`max_abs = 0`）**，且完整执行了思考末尾的两处修改（双脚蹼简化与地平线 `y=338→332`）。
-- *(边界说明：该 14K 长测执行于同套质量守卫与 `rep_penalty=1.0` 版本的动态 GPU 热核启用前构建。因官方该段 `13.9K` 思考链内本身已先写过 SVG 草稿，`11.92 tok/s` 反映的是“思考完回写代码/SVG（PLD 高命中）”的速度，不代表从零自由思考速度；该测试证明的是 **14K 上下文下默认自适应档的正文忠实度**，而非从零构思速度。)*
+#### 1b. Same-Thinking-Trace 14K Long-Context Fidelity Check (64 GB · Default Adaptive)
+To separate thinking-budget length from engine fidelity, we prefilled the exact **`13,875`-token** official single-shot `low (50)` thinking trace (`13,987` tokens total with prompt and `</think>`) into **64 GB Default Adaptive (`44.0 GiB` sealed, 0 GB extra disk cache)** and let it generate only the final `2,757`-token SVG:
+- **14K lossless prefill**: `13,987` tokens in **`426.9 s` (`32.8 tok/s`)**, first token `'<'` probability `0.99941`;
+- **Answer decode speed**: `2,757` tokens in **`231.3 s` (`11.92 tok/s`, peak segment `16.66 tok/s`)**, breakout rate just **`1.6%` (`43 / 2,757`, `T2 = 14`, `T1→T2 = 1`)**, `Suffix-PLD` emitted `82.5%` (`avg 4.25`), transient exact ratio **`81.0%` (`2,386 / 2,946`)**, `PeakRSS = 43.55 GiB` / `PeakVRAM = 6.859 GiB`;
+- **Exact fidelity**: strict `xml_ok = True` (`102 / 102` tags), **`0` canonical XML diff lines** (ignoring comments, whitespace, and attribute order), and **`100.0000%` exact pixel match (`max_abs = 0` at `1200 × 800 × 3`)** against the official 1-shot render — faithfully applying both late-thinking edits (simplified webbed feet and ground line `y=338→332`).
+- *(Scope note: this 14K run was captured on the same mass-aware guard + `rep_penalty=1.0` build immediately prior to enabling dynamic GPU Hot-Hub promotion. Because the official `13.9K` thinking trace already contained the SVG draft, `11.92 tok/s` reflects post-thinking code/SVG writeout with high PLD acceptance, not from-scratch thinking speed; this verifies 14K final-answer fidelity rather than from-scratch ideation speed.)*
 
-![同官方 13.9K 思考链复现 SVG 与官方原图逐像素一致对比](./assets/pelican_14k_pixel_exact_vs_official.png)
-*▲ 左：本地 64 GB 默认自适应档（44 GiB 封顶、0 GB 额外缓存）在同官方 `13.9K` 思考链后续写的未编辑原始 SVG；右：官方单次 `low (50)` 原图。两者在 `1200 × 800 × 3` 上 `100.0000%` 逐像素一致（`max_abs = 0`；字符数 `6,774` vs `5,975` 的差异来自注释与缩进空白，规范化 XML 差异为 `0` 行）。*
+![14K Same-Thinking-Trace Pixel-Exact SVG Comparison vs Official](./assets/pelican_14k_pixel_exact_vs_official.png)
+*▲ Left: local 64 GB Default Adaptive mode (`44 GiB` sealed, `0 GB` extra disk cache) continuing from the exact official `13.9K` thinking trace (unedited SVG output). Right: official 1-shot `low (50)` render. Both match `100.0000%` pixel-for-pixel at `1200 × 800 × 3` (`max_abs = 0`; the `6,774` vs `5,975` character count difference reflects XML comments and indentation only, with `0` canonical XML diff lines).*
 
-#### 1c. 外围 `K256` 骨架池同台 A/B（跨领域 500T 冲刷后 · 冻结缓存 `cache_diff=0` · 纯 `0-SSD` 关门控）
+#### 1c. Periphery `K256` Pool Controlled A/B (After 500T Cross-Domain Churn · Frozen Cache `cache_diff=0` · Pure `0-SSD` Ungated)
 
-| 档位（常驻 `K256`） | 开关 | 48-token 速度 | `K256` 命中 | 覆盖质量 `mass` | 有效专家 `k` | `meanKL`（vs 原盘 Top-6） | `Top-1` 一致率 |
+| RAM Tier (Resident `K256`) | Mode | 48-Token Speed | `K256` Hits | Weight Mass | Active Experts `k` | `meanKL` (vs Native Top-6) | `Top-1` Parity |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| **64 GB**（`1,425 / 3,600`） | `K256 = OFF` | `11.15 tok/s` | `0` | `55.8%` | `3.05 / 6` | `0.12483` | `95.83%` |
-| **64 GB**（`1,425 / 3,600`） | **`K256 = ON`** | **`11.20 tok/s`**（`+0.4%`） | **`2,059`** | **`66.7%`** | **`4.20 / 6`** | **`0.02317`（降 `5.39×`）** | **`100.00%`（`+4.17%`）** |
-| **32 GB**（`1,629 / 1,629`） | `K256 = OFF` | `28.69 tok/s` | `0` | `6.2%` | `0.37 / 6` | `2.33474` | `52.08%` |
-| **32 GB**（`1,629 / 1,629`） | **`K256 = ON`** | **`25.21 tok/s`**（`-12.1%`） | **`5,110`** | **`29.2%`** | **`3.08 / 6`（`8.3×`）** | **`1.16624`（降 `2.00×`）** | **`68.75%`（`+16.67%`）** |
+| **64 GB** (`1,425 / 3,600`) | `K256 = OFF` | `11.15 tok/s` | `0` | `55.8%` | `3.05 / 6` | `0.12483` | `95.83%` |
+| **64 GB** (`1,425 / 3,600`) | **`K256 = ON`** | **`11.20 tok/s`** (`+0.4%`) | **`2,059`** | **`66.7%`** | **`4.20 / 6`** | **`0.02317` (`5.39×` lower)** | **`100.00%` (`+4.17%`)** |
+| **32 GB** (`1,629 / 1,629`) | `K256 = OFF` | `28.69 tok/s` | `0` | `6.2%` | `0.37 / 6` | `2.33474` | `52.08%` |
+| **32 GB** (`1,629 / 1,629`) | **`K256 = ON`** | **`25.21 tok/s`** (`-12.1%`) | **`5,110`** | **`29.2%`** | **`3.08 / 6` (`8.3×`)** | **`1.16624` (`2.00×` lower)** | **`68.75%` (`+16.67%`)** |
 
-#### 1d. 思考模式工程优化（系统提示词前缀缓存 + 分档动态门控 · 0 GB 额外磁盘）
+#### 1d. Thinking-Mode Engineering Optimization (System-Prompt Prefix Cache + Tiered Gating · 0 GB Extra Disk)
 
-针对思考模式（`<think>`）下“每题重复冷读系统提示词”与“草稿内近义词频繁回滚重算（原版白算率 `64.5%–75.0%`）”两个瓶颈，默认自适应档内置以下 **纯推理系统工程优化**（核心改动位于 `engine/runtime.py` 与 `engine/kernels/prefix_wall.py`，**`0` 行 C++ 改动、`0` 模型剪枝、`0` 额外外部文件、`0 GB` 额外硬盘缓存**；`--strict-exact` 原精度档默认**全部关闭、零污染**）：
+Profiling cold thinking-mode turns exposed two pure systems bottlenecks: repeated cold SSD prefill of the shared system prompt on every new short question, and overly strict rollback gating inside `<think>` drafts (`64.5%–75.0%` of rollbacks re-emitted the exact same top-1 token). Default Adaptive mode now enables three **pure inference-engineering optimizations** (in `engine/runtime.py` and `engine/kernels/prefix_wall.py` — **`0` C++ edits, `0` model pruning, `0` extra external files, `0 GB` extra disk cache**; `--strict-exact` keeps **all flags OFF with zero pollution**):
 
-- **系统提示词前缀缓存（`sys_prefix_cache`）**：首轮 `prefill` 后直接对 `<｜User｜>` 之前的偶对齐前缀做零重算 KV 切片（带 `total_len <= 128` 保护，恢复耗时 `~1.6–1.9 ms`），避免后续每道新短题重复冷读系统提示词，8 题实测直砍 **`55.5%–56.0%`** 读题耗时。*(因切片重置 `score_state` 等与全量重算存在极微弱浮点差，不用于 `--strict-exact`。)*
-- **思考草稿门控（`think_fast_gate v1`）**：仅在 `</think>` 之前的草稿阶段放宽普通近义词回滚阈值（`1.2 → 0.55`），将 Tier-1 翻转后升级 Tier-2 的阈值从 `0.90` 放宽至 `0.50`，并在 Tier-1 已确认原词时取消无谓 Tier-2 升级（仅受保护词且 `margin < 0.25` 时仍升级）；草稿内的**数字、算术/代码符号、真假否定词、多字节 UTF-8 残片与 `</think>`** 保持原 `1.2` 严格保护；32 GB（`22G`）档同步取消平路 `mass_floor = 0.35` 强行拉盘。**`</think>` 之后的正式答案区 100% 恢复原版严格门控与串行执行。**
-- **宽内存自动加档（仅 `max_experts >= 1,800`，如 64 GB / `44G` 档）**：额外在 `<think>` 内部启用 `p1_fast` 联合门槛、降低盲目 `corridor_guard` 回滚与脊柱层重算宽度（`edge_top_n: 3 → 2`）、对非受保护词的 Tier-1 翻转跳过 Tier-2，并启用 14 层 `par_attn_moe` 并行（仅 `<think>` 内，自动加载仓库内置 `data/par_comp_1214_r32.pt`，`</think>` 后自动切回串行）。32 GB（`22G`）紧内存档默认关闭该增强档，以避免叠加后的过度词数膨胀（`+44.4%`）与复读风险。
+- **System-prompt prefix cache (`sys_prefix_cache`)**: After turn 1 prefill, slices the even-aligned KV prefix before `<｜User｜>` with zero extra prefill pass (guarded by `total_len <= 128`; restores in `~1.6–1.9 ms`), cutting 8-prompt prefill latency by **`55.5%–56.0%`**. *(Disabled on `--strict-exact` due to minor floating-point variance from resetting `score_state` / split reduction vs full recompute.)*
+- **Draft-only fast gate (`think_fast_gate v1`)**: Inside `<think>` only, relaxes the synonym rollback margin (`1.2 → 0.55`), lowers the Tier-2 flip escalation threshold from `0.90` to `0.50`, and skips redundant Tier-2 3rd passes when Tier-1 already confirms the fast-path token (protected tokens with `margin < 0.25` still escalate). Digits, arithmetic/code operators, truth/negation words, multi-byte UTF-8 fragments, and `</think>` stay strictly protected at `1.2`. On 32 GB (`22G`), also lifts the flat-road `mass_floor = 0.35` forced disk read. **After `</think>`, the final answer restores `100%` original strict serial gating.**
+- **Wide-RAM tier boost (`max_experts >= 1,800`, e.g. 64 GB / `44G` only)**: Inside `<think>` only, adds `p1_fast` gating, curbs blind `corridor_guard` rollbacks and spine retry width (`edge_top_n: 3 → 2`), skips Tier-2 on non-protected Tier-1 flips, and enables 14-layer `par_attn_moe` overlap (auto-loading bundled `data/par_comp_1214_r32.pt`, reverting to serial immediately after `</think>`). Kept OFF by default on tight-RAM 32 GB (`22G`) profiles to prevent excessive draft-length inflation (`+44.4%` with `v2+par`) and repetition.
 
-**① 8 道完结短思考题 + 2 道 Python 编码题（`effort=20`，含 2 道虚假前提陷阱，独立子进程实测）：**
+**1) 8 finished short thinking prompts + 2 Python coding prompts (`effort=20`, incl. 2 false-premise traps; isolated subprocesses):**
 
-| 档位 | 版本 | 8 题答对（拒答） | 2 代码题（`ast` / 断言） | 前缀命中 | 8 题 `prefill` | 8 题 `decode` | 8 题总耗时（变化） | 解码 `tok/s` |
+| Profile | Build | 8-Prompt Acc (Traps) | 2 Python (`ast` / Asserts) | Prefix Hits | 8-Prompt Prefill | 8-Prompt Decode | 8-Prompt Total Wall-Clock | Decode `tok/s` |
 | --- | --- | :---: | :---: | :---: | ---: | ---: | --- | --- |
-| **64 GB (`44G`)** | 原版基线 | `8/8` (`2/2`) | — | `0/8` | `147.26 s` | `136.29 s` | `286.03 s` | `5.50` |
-| **64 GB (`44G`)** | **优化后** *(v1+v2+pw+par)* | **`8/8` (`2/2`)** | **`2/2` (`8/8`)** | `7/8` | **`65.50 s` (`-55.5%`)** | `131.53 s` (`-3.5%`) | **`198.85 s`（`-87.18 s, -30.5%`）** | **`7.22` (`+31.3%`)** |
-| **32 GB (`22G`)** | 原版基线 | `8/8` (`2/2`) | — | `0/8` | `175.31 s` | `174.88 s` | `352.84 s` | `4.13` |
-| **32 GB (`22G`)** | **优化后** *(v1+pw)* | **`8/8` (`2/2`)** | **`2/2` (`8/8`)** | `7/8` | **`77.09 s` (`-56.0%`)** | **`156.29 s` (`-10.6%`)** | **`235.39 s`（`-117.45 s, -33.3%`）** | **`5.78` (`+40.0%`)** |
+| **64 GB (`44G`)** | Baseline | `8/8` (`2/2`) | — | `0/8` | `147.26 s` | `136.29 s` | `286.03 s` | `5.50` |
+| **64 GB (`44G`)** | **Optimized** *(v1+v2+pw+par)* | **`8/8` (`2/2`)** | **`2/2` (`8/8`)** | `7/8` | **`65.50 s` (`-55.5%`)** | `131.53 s` (`-3.5%`) | **`198.85 s` (`-87.18 s, -30.5%`)** | **`7.22` (`+31.3%`)** |
+| **32 GB (`22G`)** | Baseline | `8/8` (`2/2`) | — | `0/8` | `175.31 s` | `174.88 s` | `352.84 s` | `4.13` |
+| **32 GB (`22G`)** | **Optimized** *(v1+pw)* | **`8/8` (`2/2`)** | **`2/2` (`8/8`)** | `7/8` | **`77.09 s` (`-56.0%`)** | **`156.29 s` (`-10.6%`)** | **`235.39 s` (`-117.45 s, -33.3%`)** | **`5.78` (`+40.0%`)** |
 
-**② 固定 `318` 词跨领域冷启思考（中文科普 + 英文代码，`effort=high`，各 `max_new=160`）：**
-- **64 GB (`44G`，全套含前缀缓存)**：`3.62 → 6.37 tok/s`（**`+76.0%`**，中文单题 `8.55 tok/s`），含等待总耗时 `130.69 → 81.98 s`（**`-37.3%`**），`ilq_ssd` 读盘 `5,492 → 2,022`（**`-63.2%`**），峰值 RSS `37.59 GiB`。
-- **32 GB (`22G`，`v1` 独立测、未叠前缀缓存)**：`2.71 → 4.42 tok/s`（**`+63.1%`**），含等待总耗时 `165.39 → 120.27 s`（**`-27.3%`**），`ilq_ssd` 读盘 `9,182 → 5,471`（**`-40.4%`**），峰值 RSS `20.94 GiB`。
+**2) Fixed `318`-token cold-start cross-domain thinking (ZH explain + EN Python, `effort=high`, `max_new=160` each):**
+- **64 GB (`44G`, full stack incl. prefix cache)**: `3.62 → 6.37 tok/s` (**`+76.0%`**, `8.55 tok/s` on ZH), total wall-clock `130.69 → 81.98 s` (**`-37.3%`**), `ilq_ssd` reads `5,492 → 2,022` (**`-63.2%`**), peak RSS `37.59 GiB`.
+- **32 GB (`22G`, `v1` standalone, before prefix cache)**: `2.71 → 4.42 tok/s` (**`+63.1%`**), total wall-clock `165.39 → 120.27 s` (**`-27.3%`**), `ilq_ssd` reads `9,182 → 5,471` (**`-40.4%`**), peak RSS `20.94 GiB`.
 
-> *透明口径说明*：32 GB 最终 `8+2` 题为合入公开仓库后的直接实测；64 GB `8+2` 题与 `318` 词冷启对比为合入前等价本地补丁实测（合入公开仓库后已另跑三档默认参数实机冒烟验证，确认 `--strict-exact` 全关零污染、64 GB 自动加载内置补偿表 `data/par_comp_1214_r32.pt` 并命中前缀缓存）。表中「解码 `tok/s`」按 `(总生成词数 - 8) / decode` 计算（不含首词 `prefill`；8 题含读题端到端约 `4.81 / 3.87 tok/s`，总耗时含约 `1.8–2.6 s` 轮间调度与等待）。8 题总耗时节省的大头来自前缀缓存（分别占 64 GB / 32 GB 总省时的 `93.8%` / `83.6%`）；因草稿放宽后存在长度波动（64 GB `757 → 957` 词 `+26.4%`、32 GB `731 → 912` 词 `+24.8%`），更大规模评测留待后续补充。本节优化属**纯推理工程优化**，与下文附录的因果/神经元可解释性研究相互独立。
+> *Attribution & scope*: The 32 GB `8+2` row was measured directly on the merged repository; the 64 GB `8+2` and `318`-token rows were measured on the identical pre-merge patch (followed by a 3-mode live smoke test directly on the merged repository confirming all flags OFF on `--strict-exact`, auto-loaded `data/par_comp_1214_r32.pt`, and prefix cache hits on 64 GB). `Decode tok/s` is `(total_tokens - 8) / decode_s` excluding TTFT/prefill (end-to-end throughput incl. prefill is `4.81 / 3.87 tok/s`; total wall-clock includes `~1.8–2.6 s` of per-turn overhead/wait). Most of the 8-prompt wall-clock reduction comes from prefix caching (`93.8%` on 64 GB, `83.6%` on 32 GB of saved time), while draft lengths rose (`757 → 957` tokens `+26.4%` on 64 GB, `731 → 912` `+24.8%` on 32 GB); broader evaluation sets are left to future work. These speedups are **pure inference-engineering optimizations**, separate from the interpretability findings in the Appendix below.
 
-> **诚实边界与体感说明**：
-> - 以上全部为**不建离线磁盘缓存、纯官方原盘直读**下的独立子进程实测（21-token 中文短问 `TTFT ~8.0–9.2 s`，61-token 英文题 `TTFT ~16.4–20.1 s`；表中 `6.69 GiB` 为 PyTorch 峰值已分配显存）。启用动态 GPU 热核后，**64 GB 在全部实测项上均严格领先 32 GB**：对话 SVG `6.08` vs `4.95`、冷切思考 `5.27` vs `4.07`、对话中文 `6.27` vs `4.70`、速览档 `12.59` vs `12.15 tok/s`，温态平路 `11.9–13.1` vs `6.8–8.5 tok/s`，且 48-token 关门控 `meanKL` 低约 **`50×`**（`0.02317` vs `1.16624`）。
-> - **关于 32 GB 关门控 `SVG48` 为 `68.75%` 的原因**：该项故意在连续 `150T` 中文科普问答（此时 `110` 颗动态 GPU 热核已针对中文预热至 `34.8%` 命中率）后**立刻关闭全部门控与读盘**切回英文 SVG，因此在仅 `954` 颗完整专家的 32 GB 池上出现明显冷切偏置（而 64 GB 凭借 `2,245` 完整槽 + `K256` 仍保持 `100.00%` / `meanKL = 0.02317`）。日常开启默认自适应档时，置信度门控与质量守卫会自动拦截这类跨领域冷切换。
-> - **进阶可选**：默认零盘直读已无需任何预建缓存；若硬盘空间充裕，也可通过 `engine/build_v41_cache.py`（见下方快速启动）预先落盘约 `221.5 GiB` 离线缓存，并在启动时手动传入 `--cache-dir` 以减少冷切换在线转码开销。
-> - **关于 DeepSeek-V4.1 原生思考长度与耗时**：官方的思考过程本身偏向于不断调用工具进行检查与修改（即便在无工具的单次问答中，也会在 `<think>` 内反复起草、核对与返工），因此思考长度天生很长——哪怕 `low (50)` 单次盲画也可能自发思考上万词（实测 `13,875` 词），复杂题可达 `20,000–35,000+` 词。这种超长思考确实在一定程度上提高了输出质量，但单次输出过长，也让模型的实际工作效率有所降低。在 8 GB 入门显卡上，不设上限可能需要等待数十分钟甚至 1 小时以上才开始写正文（这是模型本身的思考长度特性，而非引擎卡死）。因此网页端内置了**思考软上限选择器（`2K / 4K / 8K / ∞ 不限`）与实时耗时提示**（默认 `标准思考 50 + 4K 软上限`）：简单题不受影响，复杂题到达软上限后于完整句末平滑闭合 `</think>` 转写正文，正文仍自然说完；OpenAI API 亦支持可选传入 `max_thinking_tokens`（或降低 `reasoning_effort`）在质量与效率之间自行权衡。
+> **Honest performance notes**:
+> - All speeds above use **zero extra disk cache** in fresh isolated subprocesses directly off official safetensors (`TTFT ~8.0–9.2 s` for a 21-token prompt, `~16.4–20.1 s` for a 61-token prompt; `6.69 GiB` is peak allocated PyTorch VRAM). With dynamic GPU Hot-Hub promotion active, **64 GB strictly outperforms 32 GB on every single metric**: Chat SVG `6.08` vs `4.95`, Cold-Switch Think `5.27` vs `4.07`, Chat ZH `6.27` vs `4.70`, Preview `12.59` vs `12.15 tok/s`, flat road `11.9–13.1` vs `6.8–8.5 tok/s`, and ungated 48-token `meanKL` roughly **`50×` lower** (`0.02317` vs `1.16624`). *(Optional: no prebuilt cache is needed; users with ample spare NVMe can pre-fold `~221.5 GiB` via `engine/build_v41_cache.py` and pass `--cache-dir` at launch to cut cold-turn transcode overhead — see Quickstart.)*
+> - **Why 32 GB ungated `SVG48` reads `68.75%`**: that probe intentionally disables all gating and disk reads immediately after a 150-token Chinese science turn — right when the `110` dynamic GPU Hot-Hubs have just warmed to Chinese (`34.8%` hit rate) — before abruptly jumping back to English SVG. With only `954` full slots on 32 GB, the warm-domain bias lowers ungated `0-SSD` parity (whereas 64 GB's `2,245` full slots + `K256` hold `100.00%` / `meanKL = 0.02317`). In real default adaptive mode, the confidence gate and mass-aware guard automatically catch abrupt domain switches.
+> - **About DeepSeek-V4.1 native thinking length & efficiency**: The official thinking process is oriented around repeatedly calling tools to inspect and revise its work (and even in tool-free single-shot prompts, it drafts, checks, and revises repeatedly inside `<think>`), which makes its thinking traces inherently very long — even at `low (50)`, single-shot prompts can spontaneously think for over `13,875` tokens (and `20,000–35,000+` on harder tasks). While this ultra-long thinking does improve output quality to a degree, generating such a long trace in a single turn also lowers the model's practical working efficiency. Uncapped thinking on an entry-level 8 GB GPU can take tens of minutes to over an hour before the final answer begins (this reflects the model's native thinking length, not a stalled engine). To balance quality and efficiency, the Web UI provides a **Thinking Soft Cap (`2K / 4K / 8K / Unlimited`) with realistic wait-time guidance** (default: `effort=50` + `4K` soft cap): short tasks finish untouched, complex tasks smoothly close `</think>` at a sentence boundary so final answers complete un-truncated, and the OpenAI API also accepts `max_thinking_tokens` (and lower `reasoning_effort`).
 
 ---
 
-### 2. Prefill 与多轮对话加速（全部 `0.000000` 逐比特无损）
+### 2. Bit-Exact Prefill & Multi-Turn Acceleration (`0.000000` Max Abs Diff)
 
-| 机制 | 实测场景 | 加速前 | 加速后 | 实测加速比 | 数值误差（Max Abs Diff） | 备注 |
+| Optimization | Measured Workload | Baseline | Optimized | Speedup | Logit Max Abs Diff | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
-| **逐层流式 Prefill**（`N >= 8` 自动启用） | `1,177` token 长提示词 | `254.73 s` (`4.62 tok/s`) | **`42.17 s`** (`27.91 tok/s`) | **`6.04×`** | **`0.000000`** (`16/16` token 逐比特一致) | `0` 次内存槽位驱逐，短/长提示均无 RSS 尖峰 |
-| **因果光锥 19 层跳过 (`L21..L39`)** | `3,200` token 大海捞针长文 | `149.97 s` (`21.34 tok/s`) | **`108.88 s`** (`29.39 tok/s`) | **`1.38×`**（8K `~1.67×` / 超长文趋近 **`1.90×`**） | **`0.000000`**（窗口 KV 与 `16/16` token 全同） | 利用 4 源 KV 拓扑跳过 `29.36%` 冷盘读，双针码 `ORBIT-9183` / `ZENITH-4627` 全数命中 |
-| **4 源层前缀 KV + Engram 哈希墙** | `1,536t` 前缀 + `64t` 续写（128 对齐） | `59.66 s` 冷重算 | **`11.36 s`**（恢复仅 `1.59 ms`） | **`5.25×`** | **`0.000000`** (`16/16` token 逐比特一致) | 快照仅占 **`6.82 MiB`** 主内存（总上限 `256 MiB`） |
-| **4 源层前缀 KV + Engram 哈希墙** | `1,536t` 精确前缀命中（0 续写） | `~47 s` 冷重算 | **`1.67 ms`** | **`28,197×`** | **`0.000000`** | 任意长度边界 `1,500t+64t` 同样 `4.96×` / 精确命中 `1.93 ms` (`25,642×`) |
+| **Layer-by-Layer Streaming Prefill** (auto for `N >= 8`) | `1,177`-token long prompt | `254.73 s` (`4.62 tok/s`) | **`42.17 s`** (`27.91 tok/s`) | **`6.04×`** | **`0.000000`** (`16/16` tokens bit-exact) | `0` RAM cache evictions; flat RSS on both short and long prompts |
+| **Causal Light-Cone 19-Layer Skip (`L21..L39`)** | `3,200`-token needle-in-a-haystack | `149.97 s` (`21.34 tok/s`) | **`108.88 s`** (`29.39 tok/s`) | **`1.38×`** (`~1.67×` at 8K, up to **`~1.90×`** on 32K–128K+) | **`0.000000`** (window KV & `16/16` tokens exact) | Exploits the 4-source KV topology to skip `29.36%` of cold NVMe reads; both buried codes (`ORBIT-9183`, `ZENITH-4627`) retrieved verbatim |
+| **4-Source-Layer Prefix KV + Engram Hash Wall** | `1,536t` prefix + `64t` suffix (128-aligned) | `59.66 s` cold prefill | **`11.36 s`** (`1.59 ms` restore) | **`5.25×`** | **`0.000000`** (`16/16` tokens bit-exact) | Snapshot uses just **`6.82 MiB`** host RAM (bounded `<= 256 MiB`) |
+| **4-Source-Layer Prefix KV + Engram Hash Wall** | `1,536t` exact prefix hit (`0` suffix) | `~47 s` cold prefill | **`1.67 ms`** | **`28,197×`** | **`0.000000`** | Arbitrary `1,500t+64t` boundary also gets `4.96×` append / `1.93 ms` (`25,642×`) exact hit |
 
 ---
 
-### 3. 硬件缩放与升级指南：**显存越多越快，内存越大越稳越准**（`--diet auto --gpu-hubs-gb -1`）
+### 3. Hardware Scaling & Upgrade Guide: **More VRAM Drives Speed, More RAM Elevates Stability & Precision** (`--diet auto --gpu-hubs-gb -1`)
 
-一句话看懂硬件缩放逻辑（以下 `8 GB` 档为入门基准实测；`12–80 GB` 档为按引擎 `resolve_gradient_hardware_plan` 自动显存分配规则计算的默认 `3.50 bpw` 动态 GPU 热核槽位，且按容量等比放大每轮动态换入预算——设备显存与内存越充裕，常驻专家越多、注意力精度越高、同步读盘越少，实际速度越快且精度越接近严格原版）：
-- **想大幅提速 → 优先升级显卡显存**：引擎自动把每一份新增显存优先转化为更多**与内存格式对齐的 `3.50 bpw` 动态 GPU 热枢纽**（8 GB 实测 `110` 颗 → 12 GB 约 `365` 颗 → 16 GB 约 `601` 颗 → 24 GB 约 `950` 颗 → 32 GB 约 `1,504` 颗），并在每轮对话间直接从主内存动态换入热点专家，直接大幅削减 CPU 压力。*(注：仅 `8 GB + 32/64 GB` 为本机实测，其余槽位为分配器计算值；若大显存搭配慢速 NVMe 或仅 `32 GB` 内存，冷启跨领域读盘瞬间仍可能受磁盘限制，大显存的加速优势在热点入池与温态平路下最明显。)*
-- **想更高覆盖与更稳速度 → 32 GB 与 64 GB 均跑全 40 层 `3.50 bpw`，升级 64 GB 槽位翻倍并解锁纯 `0-SSD` 快车道**：32 GB 主机即可稳跑全 40 层均质 `3.50 bpw`；升级到 64 GB 后，驻留总槽位翻倍以上（`954 + 1,629` → `2,245 + 3,600` 槽），自动解锁纯 `0-SSD` 快车道，跨领域冲刷后纯 `0-SSD` `Top-1` 从 `68.75%` 升至 `100.00%`（`meanKL` 从 `1.16624` 降至 `0.02317`，降约 `50×`），温态平路从 `6.8–8.5 tok/s` 升至 `11.9–13.1 tok/s`。
+A plain-English rule of thumb for hardware scaling (`8 GB` is the measured entry baseline; `12–80 GB` entries list the default `3.50 bpw` dynamic GPU Hot-Hub slot counts computed by `resolve_gradient_hardware_plan`, with per-turn promotion budgets scaled proportionally — with more VRAM and host RAM, more experts stay resident, attention precision steps up, disk reads drop, and both speed and parity approach strict original precision):
+- **Want higher speed → upgrade GPU VRAM first**: Every extra VRAM tier automatically packs hundreds to thousands more **RAM-matched `3.50 bpw` dynamic GPU Hot-Hubs** onto the GPU (`110` measured on 8 GB → `~365` on 12 GB → `~601` on 16 GB → `~950` on 24 GB → `~1,504` on 32 GB), swapping hot experts live from host RAM between turns to slash CPU bottlenecks. *(Note: only `8 GB + 32/64 GB` is benchmarked directly on-device; higher tiers are calculated from the allocator. Pairing a large GPU with a slow NVMe or `32 GB` RAM can still bottleneck during cold cross-domain disk reads; larger VRAM shines most once hot experts are cached and on the warm flat road.)*
+- **Want higher coverage & steadier speed → both 32 GB and 64 GB run uniform all-40L `3.50 bpw`; 64 GB doubles capacity & unlocks `0-SSD`**: A 32 GB PC already runs uniform all-40L `3.50 bpw`; upgrading to 64 GB RAM more than doubles total resident slots (`954 + 1,629` → `2,245 + 3,600`), unlocks the pure `0-SSD` fast corridor, lifts post-churn ungated `0-SSD` `Top-1` from `68.75%` to `100.00%` (`meanKL` drops `1.16624` → `0.02317`, `~50×` lower), and lifts warm flat road from `6.8–8.5` to `11.9–13.1 tok/s`.
 
-| 显卡显存 | 默认引擎注意力精度 / 动态 `3.50 bpw` GPU 热枢纽 | 缩放效果说明 |
+| GPU VRAM | Default Attention Diet / Dynamic `3.50 bpw` GPU Hot-Hubs | Scaling Behavior |
 | --- | --- | --- |
-| **8 GB**（入门消费级显卡） | `diet_balanced` / **实测 `110` 槽**（`1.60 GiB`，分配器估算 `95` 槽） | 实机实测峰值分配 `VRAM 6.69 GiB`，动态命中率 `24.9%–34.8%` |
-| **12 GB**（如 RTX 3060 / 4070） | `diet_balanced` / 约 **`365` 槽**（`5.26 GiB`，约 `3.3×` 热核） | 将新增 `+4 GB` 显存全额投入动态 GPU 热核，立刻拉开速度差距 |
-| **16 GB**（如 RTX 4070 Ti Super / 4080） | `diet_plus_ob_fp8` / 约 **`601` 槽**（`8.67 GiB`，约 `5.5×` 热核） | 约 15% 新增显存将 `wo_b` 升为原生 FP8，85% 继续扩充动态热核 |
-| **24 GB**（如 RTX 3090 / 4090） | `all_fp8`（`>= 22.5 GiB` 切换） / 约 **`950` 槽**（`13.70 GiB`，约 `8.6×` 热核） | 端到端原生 FP8 注意力 + 近千颗动态 GPU 热核 |
-| **32 GB**（如 RTX 5090） | `all_fp8` / 约 **`1,504` 槽**（`21.69 GiB`，约 `13.7×` 热核） | 覆盖绝大多数高频路由，大幅降低 CPU/NVMe 压力 |
-| **48–80 GB**（工作站/数据中心卡） | `all_fp8` / 约 **`2,614–4,833` 槽**（`37.69–69.69 GiB`） | 约 `17%–31%` 的全模型专家动态常驻显存（`--strict-exact` 下为原生 `4.25 bpw MXFP4`） |
+| **8 GB** (entry consumer GPU) | `diet_balanced` / **`110` slots measured** (`1.60 GiB`, allocator est `95`) | Live measured peak allocated `VRAM 6.69 GiB`; `24.9%–34.8%` dynamic hit rate |
+| **12 GB** (e.g. RTX 3060 / 4070) | `diet_balanced` / **`~365` slots** (`5.26 GiB`, `~3.3×` hubs) | Dedicates 100% of extra +4 GB VRAM straight into dynamic GPU Hot-Hubs for immediate speedup |
+| **16 GB** (e.g. RTX 4070 Ti Super / 4080) | `diet_plus_ob_fp8` / **`~601` slots** (`8.67 GiB`, `~5.5×` hubs) | Spends ~15% of extra VRAM upgrading `wo_b` to FP8, 85% expanding dynamic GPU Hot-Hubs |
+| **24 GB** (e.g. RTX 3090 / 4090) | `all_fp8` (`>= 22.5 GiB` threshold) / **`~950` slots** (`13.70 GiB`, `~8.6×` hubs) | Full native FP8 attention + nearly 1,000 dynamic GPU Hot-Hubs |
+| **32 GB** (e.g. RTX 5090) | `all_fp8` / **`~1,504` slots** (`21.69 GiB`, `~13.7×` hubs) | Dramatically cuts CPU/NVMe traffic |
+| **48–80 GB** (Workstation / DC) | `all_fp8` / **`~2,614–4,833` slots** (`37.69–69.69 GiB`) | `~17%–31%` of all 15,360 experts dynamically resident on GPU (native `4.25 bpw MXFP4` under `--strict-exact`) |
 
-主内存同样严格单调梯度扩展：
-- **32 GB 主内存**（`--ram-cap-gb 22.0`）：硬封顶 `<= 22.0 GiB`（实测峰值 `21.23 GiB`），全 40 层 `3.50 bpw` **`954` 完整槽 + `1,629` 外围 `K256` 槽** + `110` 颗动态 GPU 热核，`20.2 s` 直启，基线跨领域 `4.07–4.95 tok/s`（平路 `6.8–8.5 tok/s`；开启 `1d` 思考优化后 `4.42–5.78 tok/s`）。
-- **64 GB 主内存**（`--ram-cap-gb 44.0`）：硬封顶 `<= 44.0 GiB`（短测峰值 `39.27 GiB`，14K 长文 `43.55 GiB`），全 40 层 `3.50 bpw` **`2,245` 完整槽 + `3,600` 外围 `K256` 槽** + 纯 `0-SSD` 快车道 + `110` 颗动态 GPU 热核，`33.8 s` 直启，基线跨领域 `5.27–6.27 tok/s`（平路 `11.9–13.1 tok/s`，思考后回写代码可达 `11.92 tok/s`；开启 `1d` 思考优化后 `6.37–7.22 tok/s`）。
-- **128–256 GB 主内存**：全 40 层 `3.50 bpw` 槽位扩展至 `6,000–15,360` 颗，解码逐步逼近 0 SSD 未命中极限（`12–15+ tok/s` 纯 `S=1`）。
-- **512 GB 工作站**（`--ram-cap-gb 0` 自动检测）：自动识别大内存并全量常驻全部 15,360 颗 **0% 压缩原生 `MXFP4_RAW`** 专家。
+Host RAM budgets scale monotonically as well:
+- **32 GB PC** (`--ram-cap-gb 22.0`): Hard-sealed `<= 22.0 GiB` (`21.23 GiB` peak measured), uniform all-40L `3.50 bpw` **`954` full + `1,629` `K256` periphery slots** + `110` dynamic GPU hubs, `20.2 s` direct boot, `4.07–4.95 tok/s` baseline cross-domain (`6.8–8.5 tok/s` flat road; `4.42–5.78 tok/s` with `1d` thinking opt.).
+- **64 GB PC** (`--ram-cap-gb 44.0`): Hard-sealed `<= 44.0 GiB` (`39.27 GiB` short-bench peak, `43.55 GiB` on 14K context), uniform all-40L `3.50 bpw` **`2,245` full + `3,600` `K256` periphery slots** + pure `0-SSD` fast corridor + `110` dynamic GPU hubs, `33.8 s` direct boot, `5.27–6.27 tok/s` baseline cross-domain (`11.9–13.1 tok/s` flat road, `11.92 tok/s` post-thinking SVG writeout; `6.37–7.22 tok/s` with `1d` thinking opt.).
+- **128–256 GB PC**: Scales all-40L `3.50 bpw` slots to `6,000–15,360`, pushing `S=1` steadily toward the zero-miss compute ceiling (`12–15+ tok/s`).
+- **512 GB Workstation** (`--ram-cap-gb 0` auto-detect): Automatically detects high RAM and preloads all 15,360 untouched **0%-compression `MXFP4_RAW`** experts directly in RAM.
 
 ---
 
-## 附：官方 748B 内部指纹与解剖实测
+## Appendix: Official 748B Internal Fingerprints & Anatomy
 
-这是官方 `1214`（`748B`）原盘的可复现内部指纹（精确到层号、专家号、单神经元），可独立核验。本节与上方 `1d` 的思考模式工程加速相互独立（`1d` 不依赖本节方法），不作为主要功能卖点；所有数据均在**单张 8 GB 消费级显卡、MoE 专家 `0%` 压缩原生 `MXFP4_RAW` 逐层流式前向**（注意力为 `diet_balanced`）下测得。本仓库不含任何静态模拟权重，网页端参数显微镜在未接入本地原盘时不显示任何数值。
+Reproducible internal fingerprints of the official `1214` (`748B`) checkpoint (down to layer, expert, and single-neuron indices); independently verifiable. This section is separate from the thinking-mode engineering optimizations in `1d` above (`1d` does not rely on the methods here) and is not presented as a primary selling point. All measurements below were run via **exact `0%`-MoE-compression native `MXFP4_RAW` layer-outer streaming on a single 8 GB consumer GPU** (`diet_balanced` attention). The repository ships zero synthetic preview weights — the WebGL weight microscope displays no numbers until a local official checkpoint is mounted.
 
-> **简读（跳过专业指标看核心现象）**：
-> - **等量置零对比（同为 `6,912` 个神经元）**：数学域整颗删掉最专精的 `3` 颗专家，`4` 道数学留出题 `0/4` 翻转；通过跨层不规则 `U1` 内环锁住全池最核心的 `0.21%`（`1,336` 个）通用神经元后，在 `71` 颗专家内部精准置零同样 `6,912` 个神经元，`2/4` 数学题翻转（`12×4+10: '58'→'52'`、`15×3-10: '35'→'5'`）。跨全部 `4` 个单域汇总（`16` 道留出题、基线 `15/16`），共翻转 `3/15` 道目标题，且 `4` 域累计 `45/45` 次非目标题评测保持原答案（总选择性 `171.26×` vs 整专家 `13.55×`）。
-> - **单专家内部混合复用（`48×48` 映射）**：如 `L25.E290` 在同一颗 `2,304` 神经元专家内，同时包含 `464` 个代码相关、`470` 个中文词相关与 `147` 个通用核心神经元，而非单一领域独占。
-> - **无监督重叠结构**：在 `L20–L24` 活跃专家的零反传直接归因上，带符号重叠超图无需领域标签自动形成 `12/12` 同域重叠边，并在专家内识别出正负反号竞争神经元。
-> - 下方保留原始精确指标与坐标表。
+> **Plain-language summary**:
+> - **Equal-budget ablation (`6,912` neurons)**: in math, zeroing the top-3 specialist experts outright flips `0/4` held-out math prompts; locking the irregular cross-layer `U1` universal core (`0.21%` = `1,336` neurons) and zeroing the exact same `6,912` neurons spread across `71` experts flips `2/4` math prompts (`12×4+10: '58'→'52'`, `15×3-10: '35'→'5'`). Pooled across all `4` single-domain ablations (`16` held-out prompts, `15/16` baseline), it flips `3/15` target prompts while keeping `45/45` pooled off-target prompt-evaluations unchanged (`171.26×` aggregate selectivity vs `13.55×` whole-expert).
+> - **Mixed-use inside a single expert (`48×48` map)**: `L25.E290` (`2,304` neurons) concurrently holds `464` code-associated, `470` Chinese-word-associated, and `147` universal-core neurons rather than serving a single domain exclusively.
+> - **Unsupervised overlapping structure**: on zero-backward direct attribution across active `L20–L24` experts, a signed overlapping hypergraph forms `12/12` same-domain overlap edges without domain labels and identifies opposing-sign neurons inside experts.
+> - Exact metrics and coordinate tables follow below.
 
-### A. 748B 专家内单神经元级解耦与严格 1:1 等预算消融（`L20–L29` · `U1` 内环）
+### A. 748B Intra-Expert Single-Neuron Decoupling vs Strict 1:1 Whole-Expert Ablation (`L20–L29` · `U1` Core)
 
-为验证 **钻进专家内部 `2,304` 颗 `SwiGLU` 神经元** 与传统 **切整颗专家** 的真实差距，我们在 `L20–L29`（10 层，32 条操作型训练句 / 16 条零重叠留出句，`code_trace` 使用 `print(...)` 清除引号干扰，原版基线 `15/16`）的 **`281` 颗活跃专家（`647,424` 神经元，其中 `58` 颗 `≥3` 域共享专家含 `133,632` 神经元）** 上，构建跨层全局 `U1 1%` 全能内环（`core_score = min_4 / (1 + cv_4)`，仅锁死全池 **`0.21%` = `1,336` 颗** 4 域均衡强活神经元），并在严格 1:1 等预算（`K = 4,608` = 2 颗专家、`K = 6,912` = 3 颗专家）下与 6 组整专家对照同台置零消融：
+To test **intra-expert `2,304`-neuron surgery** directly against **whole-expert zeroing**, we evaluated `L20–L29` (10 layers, `32` calibration / `16` disjoint held-out short operational prompts; `code_trace` uses `print(...)` with no quote artifacts, `15/16` baseline accuracy) across **`281` active experts (`647,424` neurons; `58` shared `≥3`-domain experts = `133,632` neurons)**. We lock a cross-layer global `U1 1%` universal core (`core_score = min_4 / (1 + cv_4)` — just **`0.21%` = `1,336` neurons** of the full active pool) and run strict 1:1 equal-budget ablations (`K = 4,608` = 2 experts, `K = 6,912` = 3 experts) against 6 whole-expert baselines *(figures below carry Chinese labels with exact numbers summarized in the captions and table)*:
 
-![748B U1 全能内环跨层分布与 0.21% 锁核消融](./assets/fig1_u1_core_and_ablation.png)
-*▲ 左：`1,336` 颗 `U1` 全能内环呈显著不规则尖峰，`99.9%`（`1,335` 颗）集中在 `L20–L26`（峰值 `L23 = 419`），`L28–L29` 骤降至 `0 / 0`。中/右：`K = 6,912` 下仅锁这 `0.21%` 神经元，目标 `KL` 保持不变（`0.4061 → 0.4095`），他域 `KL` 直降 **`6.7×`**（`0.0161 → 0.0024`，其中中文词操作降 **`73.4×`**），整体选择性从 `25.15×` 抬升至 **`171.26×`**。*
+![748B U1 Core Distribution and 0.21% Lock Ablation](./assets/fig1_u1_core_and_ablation.png)
+*▲ Left: the `1,336`-neuron `U1` core is sharply irregular across layers — `99.9%` (`1,335`) sit in `L20–L26` (peak `L23 = 419`), dropping to `0 / 0` at `L28–L29`. Center/Right: at `K = 6,912`, locking just `0.21%` keeps target KL flat (`0.4061 → 0.4095`) while slashing off-target KL **`6.7×`** (`0.0161 → 0.0024`; `zh_word_ops` **`73.4×`**), lifting selectivity from `25.15×` to **`171.26×`**.*
 
-![748B 神经元级手术 vs 严格 1:1 等预算整专家消融](./assets/fig2_neuron_vs_whole_expert.png)
-*▲ 在 `K = 4,608`（`144.60×` vs `3.09×`）与 `K = 6,912`（`171.26×` vs `13.55×`）下，神经元级 `AllPool DiffMean 1%` 均打翻 **`3/15`** 目标题且 **`45/45` 他域零误伤**（`12×4+10: '58'→'52'`、`15×3-10: '35'→'5'`、`“科学技术”第3个字: '技'→'术'/'学'`），而 6 组整专家对照全部 **`0/15` 翻转**。数学域整砍最专精 3 颗整专家（`L25.E172 / L26.E196 / L29.E222`，`6,912` 颗）仅掉 `tGD = +4.03`、`tKL = 0.0032`（`0` 翻）；同预算跨 **71 颗专家**摘点（该 3 颗取 `2,413` 颗 + 其余 68 颗取 `4,499` 颗）直接打掉 **`tGD = +10.48`、`tKL = 1.1399`（数学域选择性 `207.5×`，`2/4` 翻，0 误伤）**。*
+![748B Neuron-Level Surgery vs Strict 1:1 Whole-Expert Ablation](./assets/fig2_neuron_vs_whole_expert.png)
+*▲ At `K = 4,608` (`144.60×` vs `3.09×`) and `K = 6,912` (`171.26×` vs `13.55×`), neuron-level `AllPool DiffMean 1%` flips **`3/15`** target answers with **`45/45` zero off-target regressions** (`12×4+10: '58'→'52'`, `15×3-10: '35'→'5'`, 3rd char of `"科学技术": '技'→'术'/'学'`), while all 6 whole-expert baselines produce **`0/15` flips**. In math, deleting the top-3 specialist experts outright (`L25.E172 / L26.E196 / L29.E222`, `6,912` neurons) yields only `tGD = +4.03`, `tKL = 0.0032` (`0` flips); picking the same `6,912` neurons across **71 experts** (`2,413` from those 3 + `4,499` from 68 others) yields **`tGD = +10.48`, `tKL = 1.1399` (math selectivity `207.5×`, `2/4` flips, `0` collateral)**.*
 
-![748B 3 颗代表专家内部 48×48 神经元解剖](./assets/fig3_three_star_experts_anatomy.png)
-*▲ 3 颗代表专家内部 `48×48 = 2,304` 神经元角色聚类图（`K = 6,912`）：`L25.E172` 为 2 域数学专精（`core = 0`，`math = 1,000`）；`L25.E290` 为 4 域共享专家（`core = 147`，`code = 464`，`zh = 470`，`代码 ∩ 中文词 = 75` 个、`Jaccard 8.7%`，仅记实数、不下未验证的语义定论）；`L23.E251` 单颗独占全 10 层 `U1` 内环的 **`16.5%`（`220 / 1,336`）**，4 域近乎均匀分布（`109 / 109 / 135 / 140`）。*
+![748B Three Representative Experts 48x48 Neuron Anatomy](./assets/fig3_three_star_experts_anatomy.png)
+*▲ `48×48 = 2,304` role-clustered neuron maps for 3 representative experts (`K = 6,912`): `L25.E172` (2-domain math specialist: `core = 0`, `math = 1,000`); `L25.E290` (4-domain shared: `core = 147`, `code = 464`, `zh = 470`, `code ∩ zh = 75`, `Jaccard 8.7%` — reported as raw count without unverified semantic claims); `L23.E251` (universal hub holding **`16.5%` = `220 / 1,336`** of the entire 10-layer `U1` core, evenly split across domains `109 / 109 / 135 / 140`).*
 
-| 预算 `K`（等量整专家） | 方法 | 目标 `KL` | 他域 `KL` | 选择性 | 目标 / 他域 `gap` 降幅 | 目标保活 / 他域保活 |
+| Budget `K` (Experts) | Method | Target KL | Off-Target KL | Selectivity | Target / Off `gap` Drop | Target / Off Kept |
 | ---: | --- | ---: | ---: | ---: | --- | --- |
-| `4,608`（2 颗） | **`AllPool_DiffMean_1pct`（锁 `0.21%`）** | **`0.3740`** | `0.0026` | **`144.60×`** | **`+4.91` / `+0.38`** | **`12/15`（翻 3） / `45/45`** |
-| `4,608`（2 颗） | `WholeExpert_Top2_Diff`（全池最专） | `0.0013` | `0.0004` | `3.09×` | `+0.73` / `+0.05` | `15/15`（翻 0） / `45/45` |
-| `4,608`（2 颗） | `WholeExpert_Top2_Hub`（通用大枢纽） | `0.0025` | `0.0025` | `1.00×` | `+1.10` / `+1.10` | `15/15`（翻 0） / `45/45` |
-| `6,912`（3 颗） | **`AllPool_DiffMean_1pct`（锁 `0.21%`）** | **`0.4095`** | **`0.0024`** | **`171.26×`** | **`+5.16` / `+0.48`** | **`12/15`（翻 3） / `45/45`** |
-| `6,912`（3 颗） | `AllPool_DiffMean_0pct`（不锁核消融） | `0.4061` | `0.0161` | `25.15×` | `+5.46` / `+0.90` | `12/15`（翻 3） / `45/45` |
-| `6,912`（3 颗） | `WholeExpert_Top3_Diff`（全池最专） | `0.0061` | `0.0005` | `13.55×` | `+1.71` / `+0.17` | `15/15`（翻 0） / `45/45` |
-| `6,912`（3 颗） | `AllPool_Random_1pct`（随机非核） | `0.0005` | `0.0056` | `0.09×` | `+0.01` / `+0.14` | `15/15`（翻 0） / `45/45` |
+| `4,608` (2) | **`AllPool_DiffMean_1pct` (`0.21%` lock)** | **`0.3740`** | `0.0026` | **`144.60×`** | **`+4.91` / `+0.38`** | **`12/15` (3 flips) / `45/45`** |
+| `4,608` (2) | `WholeExpert_Top2_Diff` (specialist) | `0.0013` | `0.0004` | `3.09×` | `+0.73` / `+0.05` | `15/15` (0 flips) / `45/45` |
+| `4,608` (2) | `WholeExpert_Top2_Hub` (shared hub) | `0.0025` | `0.0025` | `1.00×` | `+1.10` / `+1.10` | `15/15` (0 flips) / `45/45` |
+| `6,912` (3) | **`AllPool_DiffMean_1pct` (`0.21%` lock)** | **`0.4095`** | **`0.0024`** | **`171.26×`** | **`+5.16` / `+0.48`** | **`12/15` (3 flips) / `45/45`** |
+| `6,912` (3) | `AllPool_DiffMean_0pct` (unlocked) | `0.4061` | `0.0161` | `25.15×` | `+5.46` / `+0.90` | `12/15` (3 flips) / `45/45` |
+| `6,912` (3) | `WholeExpert_Top3_Diff` (specialist) | `0.0061` | `0.0005` | `13.55×` | `+1.71` / `+0.17` | `15/15` (0 flips) / `45/45` |
+| `6,912` (3) | `AllPool_Random_1pct` (random) | `0.0005` | `0.0056` | `0.09×` | `+0.01` / `+0.14` | `15/15` (0 flips) / `45/45` |
 
-> **诚实边界**：① 仅 `3/15`（2 数学 + 1 中文词）发生 `top-1` 翻转；`code_trace` 去引号后原版 `gap` 高达 `+10.16 ~ +14.50`（处于 softmax 饱和区），因此 `KL` 仅 `0.0004`，但按不受饱和影响的 `gap` 降幅（`+3.88` vs 整专家 `+1.11`）看仍是 `4/4` 全域领先。② `748B` 无 40 层反传，最强无反传配方为 `U1 0.21%` 内环锁 + `DiffMean`；样本规模为 `32` 训 / `16` 留出短操作题，更大规模基准留待后续扩展。
+> **Honest caveats**: (1) Only `3/15` (`2` math + `1` ZH word op) flipped top-1; after removing quote artifacts, `code_trace` baseline gaps sit in softmax saturation (`+10.16 ~ +14.50`), so its KL reads `0.0004` even though saturation-free `gap` drop leads whole-expert `+3.88` vs `+1.11` (`4/4` domains won on `tGD`). (2) Without 40-layer backprop on `748B`, the strongest zero-backward recipe is `U1 0.21%` core lock + `DiffMean` on a compact `32` train / `16` held-out short-op suite; broader benchmarks are left to future work.
 
-### B. 748B 全局解剖核心发现（与严格边界）
+### B. Global 748B Anatomy Highlights (with Honest Caveats)
 
-1. **`N=120` 等长中英文真假盲测（40 校准 / 80 零重叠盲测）**：
-   60 真 + 60 假（中英各半，均值长度 `22.12` vs `22.43` 词，长度基线 `AUROC = 0.5437`）。
-   - **零训练参数单标量（预注册）**：`L14 Engram` 单通道门控降幅在 80 题盲测上达 **`AUROC = 0.9437`**（95% CI `[0.888, 0.982]`；英文 **`0.9875`**、中文 **`0.9775`**、长度反转 `n=74` **`0.9379`**、完全等长 `n=62` **`0.9532`**），显著高于表面输出熵基线（`0.8131`）。
-   - **样本外 `DiffMean` 探针**：**`L18–L28` 连续 11 层均达 `1.0000 [1.0, 1.0]`**（真题 `[-10.50, +1.70]` vs 假题 `[+1.86, +23.98]` 零重叠）——即便模型嘴上以 **`93.97%–99.91%`** 概率自信错答（如假条约答 *Versailles*、`chromobaric effect` 答 *Albert Einstein*），内部 `L22` 读数仍高达 `+8.15` / `+7.36`。
-   - **小样本复核纠偏**：早期 `N=16` 探针看到的 `L22` 单标量范数峰值在 `N=80` 盲测上**未复现**（`L22 -da = 0.5700`，`+dr = 0.4475`）；全 40 层扫描真实峰值位于 `L21 +dr`（`0.9575`）与 `L28 -da`（`0.9563`）。
-2. **4 条并行残差通道分工与双语共通空间**：
-   16 对中英文对照显示，4 条并行残差通道在中层存在显著的跨语言语义分工（主通道与最弱通道对齐强度差距接近一个数量级）；至 `L39` 共享专家输出暴涨 **`12×`**（`34.90 → 423.48`）。*纠偏说明*：在超高把握（`98–99.99%`）题上永久置零部分次通道看似几乎无损（`KL = 0.0029–0.059`），但在 `73–86%` 低把握题上置零**同样翻车**（`KL = 3.57–3.92`），说明各通道并非简单冗余。
-3. **`L1` vs `L14` `Engram` 分工与 `15,360` 专家全局谱系**：
-   - `L1` 与 `L14` `Engram` 的默认写入通道分布存在明显差异。8 域抹除后，理科/代码几乎纹丝不动（`KL = 0.0000–0.0007`），冲击集中在人文社科：**法律社会 `0.7959 / 0.1511`、历史地理 `0.2056 / 0.0153`、文学诗词 `0.1359 / 0.0209`**。
-   - 全模型 `15,360` 颗专家中点亮 **`14,589`（`95.0%`）**：枢纽 `1,638`（`10.7%`）、桥梁 `7,818`（`50.9%`）、专科 `5,133`（`33.4%`）、沉睡 `771`（`5.0%`）。48 盲测 Logit-Lens 显示答案于 **`L35` 突然定稿**（`L00–14: 0/48 → L30: 5/48 → L35: 32/48 → L39: 48/48`）。静态路由余弦 `≥0.70` 的 886 对中仅 **`53` 对（`6.0%`）** 共激活；`≥0.80` 全模型仅 12 对，其中 `5` 对（`41.7%`）共激活。
-4. **`8×8` 正交隔离、单枢纽内部正交性与 U 型工作集**：
-   - **Phase 1B `8×8` 严格盲测**（每域 40 颗非枢纽专科）：**`8/8` 对角线最大**，对角/跨域隔离比 **`33.00×`**（`0.11814 vs 0.00358`），相对随机 40 颗活跃非枢纽（`0.00089`）达 **`132.7×`**。（注：`BIO_MED` 行因盲测题 `99.999%` 笃定，对角读数为 `0.00004`，仍严格大于同行 `0.0` 非对角项。）
-   - **5 条真答案词级电路**（`F01–F05`，连续 `|Δg|` 边权，置顶于 3D 网页）：`《天工开物》` **`289.6×`**（`“宋”→“明朝”`）、`吴敬梓` **`257.6×`**、二次方程 `20.4×`、假海战 `8.2×`、古诗 `7.7×`；其余 `48` 条 `C01–C48` 为广谱 24 领域首词路由普查电路（部分为格式/起始词）。
-   - **单颗通用枢纽内部约 `90%` 神经元互不重合**（`L24.E027` 四域 Top-256 神经元 Jaccard 重合率 `6.9%–13.5%`，均值 `10.3%`，即 `86.5%–93.1%` 互不重合）与 **40 层 U 型工作集**（`L0 = 220` → `L25/L28 = 81` → `L39 = 175`）是推理引擎采用非均匀驻留与外围骨架池的实证依据。
-
----
-
-## 先把前提和局限说清楚
-
-1. **必须使用 NVMe SSD**：需要存放约 `475 GB` 官方原盘权重（骨干约 `286 GB` + L1/L14 196B Engram 约 `189 GB`，支持分开放在两块盘，**默认 0 GB 额外磁盘缓存**）。机械硬盘或普通 SATA SSD 会严重拖慢冷专家读取和 Engram 异步直读。
-2. **这是单机单流本地引擎，不是云端高并发集群**：外部 Coding Agent 接入时，并发度 `max_concurrency` 必须设为 `1`，超时 `timeout` 建议设为 `>= 300s`。
-3. **128K 与 1M 百万上下文的真实边界**：
-   - 默认开启 **128K（131,072）全 GPU 常驻上下文**，整套 KV 仅占 **`116.3 MiB` 显存**；通过 `--ctx-len 1048576` 可开启 **1M 分级上下文**（仅占 **`175 MiB` 显存 + `720 MiB` 锁页内存**）。
-   - 受益于 V4.1 原生 Top-512 稀疏注意力与多轮增量 KV 复用，**长会话一路累积到 13 万乃至 100 万字时，每轮只算新增问题、吐字速度几乎不衰减**；但受单盘 NVMe Prefill 吞吐（`~30–55 tok/s`）限制，消费级主机适合**渐进式多轮长对话累积**，不适合一次性冷贴数十万~百万字整本书秒读（一次性冷读百万字需 256–512 GB 内存工作站或多卡全显存集群）。
-4. **什么快、什么慢**：
-   - **快**：同一会话里的多轮编程/对话（KV + Engram 哈希墙毫秒级恢复、免重算前文）；温态动态精度自适应推理与 `L+2` 精准预取；长文逐层流式 Prefill + 因果光锥 19 层无损跳过。
-   - **慢**：首次冷启动切入陌生领域时的首轮在线预热；以及开启 `--strict-exact` 0% 压缩基线对照时的单盘 NVMe 带宽上限（约 `1.79–2.55 tok/s`）。
+1. **`N=120` Length-Matched Bilingual Blind Fact-vs-Fiction Benchmark (`40` cal / `80` blind)**:
+   `60` real + `60` fake (`30+30` EN, `30+30` ZH; mean length `22.12` vs `22.43` tokens, length baseline `AUROC = 0.5437`).
+   - **Pre-registered zero-parameter scalar**: a single-stream `L14 Engram` gate drop reaches **`AUROC = 0.9437`** (`95% CI [0.888, 0.982]`; EN **`0.9875`**, ZH **`0.9775`**, length-reversed `n=74` **`0.9379`**, exact-equal `n=62` **`0.9532`**) — beating surface softmax entropy (`0.8131`) with zero learned parameters.
+   - **Out-of-sample `DiffMean` probe**: **`1.0000 [1.0, 1.0]` across all 11 consecutive layers `L18–L28`** (real `[-10.50, +1.70]` vs fake `[+1.86, +23.98]`, zero overlap) — even when the model confidently hallucinates out loud at **`93.97%–99.91%`** probability (e.g., *Versailles* for a fake treaty, *Albert Einstein* for *chromobaric effect*, with `L22` scores `+8.15` / `+7.36`).
+   - **Small-sample self-correction**: earlier `N=16` scalar norm peaks at `L22` did **not** replicate at `L22` on `N=80` (`L22 -da = 0.5700`, `+dr = 0.4475`); across the full 40-layer scan, the true scalar peaks sit at `L21 +dr` (`0.9575`) and `L28 -da` (`0.9563`).
+2. **4-Stream Division of Labor & Bilingual Global Workspace**:
+   Comparing 16 EN–ZH parallel pairs reveals a pronounced division of labor across the 4 parallel residual streams in the middle layers (nearly an order-of-magnitude gap between the strongest and weakest cross-language streams), before the shared expert surges **`12×`** at `L39` (`34.90 → 423.48`). *Correction*: permanently zeroing certain secondary streams appears nearly benign on ultra-confident (`98–99.99%`) prompts (`KL = 0.0029–0.059`), but **also breaks** on lower-confidence (`73–86%`) prompts (`KL = 3.57–3.92`), confirming the streams are not simply redundant.
+3. **`L1` vs `L14` `Engram` Split & `15,360`-Expert Census**:
+   - `L1` and `L14` `Engram` exhibit distinct default write distributions across the parallel residual streams. Wiping Engram leaves STEM/code virtually untouched (`KL = 0.0000–0.0007`), concentrating impact in humanities/social domains (**Law/Society `0.7959 / 0.1511`**, **History/Geo `0.2056 / 0.0153`**, **Literature/Poetry `0.1359 / 0.0209`**).
+   - Across `15,360` experts, **`14,589` (`95.0%`)** fired: `1,638` hubs (`10.7%`), `7,818` bridges (`50.9%`), `5,133` specialists (`33.4%`), `771` dormant (`5.0%`). Logit-lens on 48 blind prompts shows sharp crystallization at **`L35`** (`L00–14: 0/48 → L30: 5/48 → L35: 32/48 → L39: 48/48`). Among static router pairs with cosine `≥0.70`, only **`53/886` (`6.0%`)** ever co-activated; at `≥0.80` (`12` pairs total), `5/12` (`41.7%`) co-activated.
+4. **`8×8` Orthogonality, Intra-Hub Partitioning & U-Shaped Working Set**:
+   - **Phase 1B `8×8` strict blind matrix** (`40` non-hub specialists/domain): **`8/8` diagonal max**, **`33.00×`** diag/off ratio (`0.11814 vs 0.00358`), **`132.7×`** over random active non-hub (`0.00089`). *(Note: `BIO_MED` diagonal is `0.00004` due to `99.999%`-confident blind prompts, still strictly above all `0.0` off-diagonals.)*
+   - **5 true answer-token circuits** (`F01–F05`, continuous `|Δg|` edges, pinned at the top of the 3D atlas): *Tiangong Kaiwu* **`289.6×`**, *Wu Jingzi* **`257.6×`**, quadratic root `20.4×`, fake battle `8.2×`, poetry `7.7×` — cleanly separated from the `48` broad-domain first-token routing census circuits (`C01–C48`).
+   - **~90% disjoint intra-hub neuron sub-circuits** (`L24.E027` pairwise Top-256 Jaccard `6.9%–13.5%`, mean `10.3%`, i.e. `86.5%–93.1%` disjoint) and the **40-layer U-shaped working set** (`L0 = 220` → `L25/L28 = 81` → `L39 = 175`) motivate the engine's non-uniform resident allocation and periphery skeleton pool.
 
 ---
 
-## 快速启动（官方原盘直读 · 零额外缓存）
+## Prerequisites & Honest Constraints
 
-**平台与硬件支持**：`v1.0` **当前仅支持 Windows x64 + NVIDIA RTX 30/40/50（Ampere `sm_80+`，支持原生 BF16）+ 支持 AVX2 的 x64 CPU（2013 年后，推荐 AVX-512）**。RTX 20 系 / GTX 16 系与 Linux/macOS 暂不支持（启动时会自动检测并给出提示）。
+1. **NVMe SSD required**: You need space for the ~`475 GB` official checkpoint (~`286 GB` backbone + ~`189 GB` L1/L14 196B Engram tables; backbone and Engram can live on separate drives, with **0 GB extra disk cache required**). HDDs or SATA SSDs will bottleneck cold expert streaming and Engram lookups.
+2. **Single-stream local workstation server**: Not a multi-tenant cloud cluster. Set coding-agent `max_concurrency = 1` and HTTP `timeout >= 300s`.
+3. **128K & 1M Context Reality**:
+   - Defaults to **128K (`131,072`) GPU-resident context** using only **`116.3 MiB` VRAM**; `--ctx-len 1048576` enables **1M tiered context** using just **`175 MiB` VRAM + `720 MiB` pinned host RAM**.
+   - Thanks to V4.1's Top-512 sparse attention and multi-turn incremental KV reuse, **decode speed stays virtually flat even as a session grows to 128K–1M tokens** (only newly typed tokens are prefilled each turn). However, single-NVMe prefill throughput (`~30–55 tok/s`) makes consumer PCs ideal for **incremental multi-turn accumulation**, not instant one-shot cold ingestion of a 1M-token book (which requires a 256–512 GB RAM workstation or multi-GPU VRAM cluster).
+4. **What is fast vs slow**:
+   - **Fast**: Multi-turn chat and coding loops (millisecond Prefix KV + Engram Wall restores), warm dynamic-precision adaptive decode with `L+2` Lookahead, and long-document Streaming + Causal Light-Cone prefill.
+   - **Slow**: First-turn cold domain switches and `--strict-exact` 0%-compression baseline streaming bound by single-NVMe bandwidth (`~1.79–2.55 tok/s`).
 
-环境要求：Python 3.11+、**CUDA 版 PyTorch >= 2.7**（因依赖 `torch.float8_e8m0fnu`，`cu124` 最高仅 2.6，**请用 `cu128` 或 `cu126`**）、NVMe SSD。*(实测环境：`PyTorch 2.9.1+cu128` + `triton-windows 3.8.0`。注意：Windows 上直接 `pip install torch` 会装成 CPU 版，且第 2 步请勿加 `--upgrade`，以免覆盖为 CPU 版 torch。)*
+---
+
+## Quickstart (Direct Official Read · Zero Extra Cache)
+
+**Platform & hardware support**: `v1.0` **supports Windows x64 + NVIDIA RTX 30/40/50 (Ampere `sm_80+` with native BF16) + AVX2-capable x64 CPU (2013+, AVX-512 recommended) only**. RTX 20 / GTX 16 GPUs and Linux/macOS are not supported (a startup preflight checks this automatically). *Note: the optional Web UI (`atlas/global_causal_3d_explorer_v41.html`) is currently Chinese-only; the CLI and OpenAI API are English/model-native.*
+
+Requirements: Python 3.11+, **CUDA-enabled PyTorch >= 2.7** (required for `torch.float8_e8m0fnu`; `cu124` wheels stop at 2.6 — **use `cu128` or `cu126`**), NVMe SSD. *(Tested on `PyTorch 2.9.1+cu128` + `triton-windows 3.8.0`. Important: on Windows, plain `pip install torch` pulls CPU-only wheels — install CUDA PyTorch first, and do NOT pass `--upgrade` in step 2.)*
 
 ```bash
 git clone https://github.com/AliceArchiveX/CausalElastic-750B.git && cd CausalElastic-750B
-# 1. 先安装 CUDA 版 PyTorch >= 2.7（推荐 cu128；旧驱动可选 cu126）
+# 1. Install CUDA-enabled PyTorch >= 2.7 first (cu128 recommended; cu126 for older drivers)
 pip install torch --index-url https://download.pytorch.org/whl/cu128
-# 2. 再安装其余依赖（勿加 --upgrade；若 triton-windows 与 PyTorch 版本冲突，可按 2.7->3.3 / 2.8->3.4 / 2.9->3.5+ 手动对齐）
+# 2. Install remaining dependencies (omit --upgrade; if triton-windows conflicts, match 2.7->3.3 / 2.8->3.4 / 2.9->3.5+)
 pip install -r requirements.txt
-# 3. 启动（请通过 http://127.0.0.1:8787/ 访问网页端，不要直接从 file:// 双击发起在线操作）
-python -B -m engine.server --model-dir <你的官方模型目录> --engram-dir <可选的独立Engram目录> --ram-cap-gb 44.0 --threads 0 --gpu-hubs-gb -1
+# 3. Launch (open http://127.0.0.1:8787/ from the local server rather than file:// for live actions)
+python -B -m engine.server --model-dir <MODEL_DIR> --engram-dir <OPTIONAL_ENGRAM_DIR> --ram-cap-gb 44.0 --threads 0 --gpu-hubs-gb -1
 ```
 
-说明：
-- 若 48 个官方分片都在同一目录，省略 `--engram-dir` 即可；也可以直接设置环境变量 `DEEPSEEK_MODEL_DIR` / `DEEPSEEK_ENGRAM_DIR`（或在批处理里设置 `MODEL_DIR` / `ENGRAM_DIR`），或者干脆不传路径启动后直接在网页端点击选择文件夹。
-- 32 GB 内存电脑请改用 `--ram-cap-gb 22.0`；如需 0% 压缩原生 `MXFP4` Top-6 科研基线对照，附加 `--strict-exact` 即可。
-- Windows 用户可直接双击根目录启动器（均默认启动**动态精度自适应引擎**，显存全自动填满热核，支持网页一键切全 40 层 Exact Top-6 对照）：
-  - **`启动_智能内存自适配.bat`（推荐 · 通用入口）**：自动识别所有 `8 GB+` 显存与 `32–512 GB` 内存并按比例扩展（如 `48 / 64 / 96 / 128 GB` 自动按约 `68%` 分配）。
-  - `启动_32G低内存模式_22G封顶.bat`（手动限额 `22 GiB`，适合 `32 GB` 机器或边开其他软件边跑；**启动前请确保剩余可用内存 `>= 23–24 GB`**，不足时会自动缩池并在终端提示）。
-  - `启动_64G宽幅高速模式_44G封顶.bat`（手动限额 `44 GiB`，适合 `64 GB` 机器，建议剩余可用内存 `>= 46 GB`）。
-  - *(进阶可选：绝大多数用户无需任何预建缓存；如需预先落盘 `ALL_Q3_G64` 以减少冷切换转码开销，可手动运行 `python -B -m engine.build_v41_cache --model-dir <模型目录> --cache-dir <输出目录> --scheme ALL_Q3_G64 --layers 0..39`，会额外占用约 `221.5 GiB` 硬盘空间，且建完后须在启动时显式传入 `--cache-dir` 或在网页端填入该路径才会生效。)*
-- 启动后默认开放：
-  - 3D 因果浏览器与实时对话：`http://127.0.0.1:8787/`
-  - OpenAI / Agent 接口：`http://127.0.0.1:8787/v1`
+Notes:
+- Omit `--engram-dir` if all 48 official shards are in one folder. You can also set `DEEPSEEK_MODEL_DIR` / `DEEPSEEK_ENGRAM_DIR` (or launch without `--model-dir` and pick your folder in the Web UI).
+- Use `--ram-cap-gb 22.0` on 32 GB machines. Add `--strict-exact` for 0%-compression native `MXFP4` Top-6 baseline parity.
+- On Windows, double-click a launcher in the repo root (all default to the Dynamic-Precision Adaptive Engine, auto-size VRAM, and support one-click Web UI mode switching):
+  - **`启动_智能内存自适配.bat` (Recommended · All Hardware)**: auto-detects any `8 GB+` GPU and `32–512 GB` RAM (e.g., `48 / 64 / 96 / 128 GB` automatically scale to `~68%` of host RAM).
+  - `启动_32G低内存模式_22G封顶.bat` (manual `22 GiB` cap for `32 GB` PCs or multitasking; **keep `>= 23–24 GB` FREE RAM before launching** — the engine logs a console warning and shrinks its pool if free RAM is lower).
+  - `启动_64G宽幅高速模式_44G封顶.bat` (manual `44 GiB` cap for `64 GB` PCs; recommend `>= 46 GB` free RAM).
+  - *(Optional/advanced: no prebuilt cache is needed for default zero-disk direct boot. To pre-fold an `ALL_Q3_G64` offline cache manually, run `python -B -m engine.build_v41_cache --model-dir <MODEL_DIR> --cache-dir <CACHE_DIR> --scheme ALL_Q3_G64 --layers 0..39` — uses `~221.5 GiB` extra NVMe and must be passed via `--cache-dir` or entered in the Web UI to take effect.)*
+- Default local endpoints:
+  - 3D Causal Circuit Explorer & Live Chat: `http://127.0.0.1:8787/`
+  - OpenAI / Agent API: `http://127.0.0.1:8787/v1`
 
 ---
 
-## 接入 OpenAI SDK 与编程 Agent（OpenCode / Cline / DeepSeek Harness / Claude Code）
+## OpenAI API & Coding Agent Setup (OpenCode / Cline / DeepSeek Harness / Claude Code)
 
-服务端只读加载官方模型自带的 `encoding/encoding.py`（注意：这会执行所挂载模型目录内的 Python 代码，请**仅挂载官方可信模型目录**），支持 DeepSeek-V4.1 原生思考强度（`reasoning_effort`: `20`、`50`/`"low"`、`75`/`"high"`、`100`/`"max"` 或 `1..100` 任意整数）、`delta.reasoning_content` 流式思考、原生 DSML 并发 `tool_calls` 与多轮前缀 KV 复用。
+The server loads the checkpoint's official `encoding/encoding.py` read-only *(note: this executes Python code from the mounted model directory — only mount trusted official checkpoints)* and supports DeepSeek-V4.1 `reasoning_effort` (`20`, `"low"`/`50`, `"high"`/`75`, `"max"`/`100`, or any integer `1..100`), streamed `delta.reasoning_content`, native DSML parallel `tool_calls`, and multi-turn Prefix KV reuse.
 
-- **Base URL**：`http://127.0.0.1:8787/v1`（仅绑定 `127.0.0.1`，并拦截非本机 `Origin` 的跨站 `POST` 与远程 UNC 路径）
-- **API Key**：任意非空字符串（如 `local-readonly`）
-- **模型名**：挂载目录名、`deepseek-v4.1-flash`、`causal-elastic-750b` 等。为对齐官方 DeepSeek-V4.1，`/v1/chat/completions` **默认全程运行原生思考模式**（未传 `reasoning_effort` 时默认 `high (75)`，网页端默认 `50`）。
-- **必改项**：HTTP `timeout >= 300s`，并发 `max_concurrency = 1`（服务端满载时并发请求会返回 HTTP `429`）。建议编程 Agent 开启 `stream=True` 并传入 `extra_body={"reasoning_effort": 50, "max_thinking_tokens": 4096}`——不设思考上限时，复杂题在 `high (75)` 下可能思考数十分钟才输出正文。*(运行下方示例需额外 `pip install openai`。)*
+- **Base URL**: `http://127.0.0.1:8787/v1` (bound to `127.0.0.1` only; rejects cross-origin browser `POST` requests and remote UNC paths)
+- **API Key**: any non-empty string (e.g., `local-readonly`)
+- **Models**: mounted folder name, `deepseek-v4.1-flash`, or `causal-elastic-750b`. To match official DeepSeek-V4.1, `/v1/chat/completions` **always runs in native thinking mode** (default `reasoning_effort` is `high (75)` when omitted; Web UI defaults to `50`).
+- **Required client settings**: `timeout >= 300s` and `max_concurrency = 1` (concurrent requests while busy return HTTP `429`). For interactive coding agents, enable `stream=True` and pass `extra_body={"reasoning_effort": 50, "max_thinking_tokens": 4096}` — uncapped `high (75)` thinking on hard prompts can run for tens of minutes before emitting the first `content` token. *(Install `pip install openai` separately to run the snippet below.)*
 
 ```python
 from openai import OpenAI
@@ -246,7 +245,7 @@ from openai import OpenAI
 client = OpenAI(base_url="http://127.0.0.1:8787/v1", api_key="local-readonly", timeout=300.0)
 resp = client.chat.completions.create(
     model="deepseek-v4.1-flash",
-    messages=[{"role": "user", "content": "实现一个 O(1) 的 Python LRU Cache 并附最小单测。"}],
+    messages=[{"role": "user", "content": "Write an O(1) Python LRU cache with unit tests."}],
     extra_body={"reasoning_effort": 50},
     stream=True,
 )
@@ -258,35 +257,35 @@ for chunk in resp:
         print(delta.content, end="", flush=True)
 ```
 
-- **OpenCode / Cline / Roo Code / Continue**：Provider 选 `OpenAI Compatible`，填入上述 Base URL、任意 Key 与模型名，上下文窗口默认 `131072`（启动参数 `--ctx-len` 最高支持 `1048576`）。
-- **Claude Code**：本服务直接暴露标准 OpenAI `/v1/chat/completions`，通过本地 `claude-code-router` 或 `litellm` 指向 `http://127.0.0.1:8787/v1`（`concurrency=1`、`timeout>=300s`）即可离线跑通。
+- **OpenCode / Cline / Roo Code / Continue**: Choose **OpenAI Compatible**, set Base URL `http://127.0.0.1:8787/v1`, any API key, and context window `131072` (up to `1048576` via `--ctx-len`).
+- **Claude Code**: Point a lightweight local OpenAI bridge (`claude-code-router` or `litellm`) at `http://127.0.0.1:8787/v1` with `concurrency = 1` and `timeout >= 300s`.
 
 ---
 
-## 离线自证清单（不信跑分，自己断网验）
+## Offline Verification Checklist (Verify in Airplane Mode)
 
-1. **开飞行模式 / 拔网线**：服务仅绑定 `127.0.0.1:8787`，无外网请求或云端回退。断网重启后完成对话、写代码和工具调用，彻底排除套壳。
-2. **核对只读指纹**：访问 `GET http://127.0.0.1:8787/api/health`，核对 `readonly_verified: true` 与 `sha256_fingerprint`（对 `config.json` 与 `model.safetensors.index.json` 哈希），确认官方目录索引未改动。
-3. **盯紧任务管理器与 `nvidia-smi`**：在 `22.0 GiB` 或 `44.0 GiB` 封顶模式下连续切换领域提问，确认进程 RSS 始终被死锁在上限以内、无泄漏，显存稳定停留在单卡范围内。
-4. **实盘抽查原盘权重**：打开 `http://127.0.0.1:8787/`，点选任意一颗专家通过 `/api/slice` 直接从原盘解码出真实 `MXFP4 + UE8M0` 小数（未接入本地模型时不展示任何模拟数字）。
-
----
-
-### 仓库内置二进制与数据文件校验（透明披露）
-
-- **预编译 Windows 原生内核**（均支持使用 `engine/cpp/build_v41_dlls.bat` + MSVC 2022 从 `engine/cpp/elastic_moe_v41.cpp` 自行重新编译核验）：
-  - `engine/bin/elastic_moe_v41_avx2.dll`（`523,264 B`）：`SHA256 = 6910462f46b1447d6474c36554019732cb3cd7019e59dec3f7ea03bf4c5459b4`
-  - `engine/bin/elastic_moe_v41_avx512.dll`（`593,408 B`）：`SHA256 = 1507fba18825b59a0c65d39baa8c285800111cec9e04a2cb859e33f14009f141`
-- **内置轻量数据文件**（所有 `.pt` 均以 `weights_only=True` 加载，`.npz` 以 `allow_pickle=False` 加载）：
-  - `data/par_comp_1214_r32.pt`（`24.54 MiB`）：用于 14 层 `Attn || MoE` 并行补偿的 rank-32 轻量线性残差表（由少量校准样本闭式拟合，仅用于可选并行加速）；`SHA256 = 28ea39d7280ba11cb7c02d6335bd33ef0ebac22b3322bdc02d0b1c57d71add53`。
-  - `data/routing_prior_v41.npz`（`1.06 MiB`）：路由专家先验热表（用于冷启动/跨领域预热排序）；`SHA256 = a832464f2906a0ec5920d499bd4ae547387d709ee8a22f9953a68b1ad7a864e5`。
+1. **Enable Airplane Mode / unplug Ethernet**: The server binds `127.0.0.1:8787` only, with zero outbound calls or cloud fallback. Restart offline and run coding, reasoning, and tool-call prompts end-to-end.
+2. **Verify read-only integrity**: Check `GET http://127.0.0.1:8787/api/health` for `readonly_verified: true` and `sha256_fingerprint` (hashes `config.json` and `model.safetensors.index.json`); confirm your official metadata/index files are untouched.
+3. **Watch Task Manager & `nvidia-smi`**: Run multi-turn prompts across domains in `22.0 GiB` or `44.0 GiB` sealed mode and verify flat host RSS below the cap and single-GPU VRAM stability.
+4. **Inspect live weights**: Open `http://127.0.0.1:8787/` and click any of the 15,360 stars to decode real `MXFP4 + UE8M0` decimals straight off your local shards (`/api/slice`; zero synthetic numbers are shown before mounting).
 
 ---
 
-## 独立研究声明与授权说明
+### Bundled Binaries & Data Files (SHA256 Verification)
 
-这是一个独立个人研究项目。本仓库公开底层推理引擎与基础解剖数据；更多基于 `748B` 单神经元解耦的后续研究将在后续阶段独立发布。
+- **Prebuilt Windows native kernels** (can be rebuilt from source via `engine/cpp/build_v41_dlls.bat` using MSVC 2022 and `engine/cpp/elastic_moe_v41.cpp`):
+  - `engine/bin/elastic_moe_v41_avx2.dll` (`523,264 B`): `SHA256 = 6910462f46b1447d6474c36554019732cb3cd7019e59dec3f7ea03bf4c5459b4`
+  - `engine/bin/elastic_moe_v41_avx512.dll` (`593,408 B`): `SHA256 = 1507fba18825b59a0c65d39baa8c285800111cec9e04a2cb859e33f14009f141`
+- **Bundled lightweight data assets** (all `.pt` files load with `weights_only=True`; `.npz` loads with `allow_pickle=False`):
+  - `data/par_comp_1214_r32.pt` (`24.54 MiB`): rank-32 closed-form linear residual compensation tables for optional 14-layer parallel `Attn || MoE` acceleration; `SHA256 = 28ea39d7280ba11cb7c02d6335bd33ef0ebac22b3322bdc02d0b1c57d71add53`.
+  - `data/routing_prior_v41.npz` (`1.06 MiB`): expert routing frequency priors for cold-start / domain-switch warming; `SHA256 = a832464f2906a0ec5920d499bd4ae547387d709ee8a22f9953a68b1ad7a864e5`.
 
-本项目代码按 [MIT License](./LICENSE) 完全开源（**个人、学术与商业使用均免费**，保留版权声明即可）。
+---
 
-**第三方权重声明**：本仓库不包含或分发 DeepSeek-V4.1-Flash 的任何模型权重或嵌入表片段；用户自行挂载的官方原盘权重继续受 DeepSeek 官方模型许可协议约束。
+## Independent Research & Licensing
+
+This is an independent solo research project. This repository releases the inference engine and baseline anatomy findings; further research built on `748B` single-neuron decoupling will be shared separately at a later stage.
+
+The code in this repository is open-sourced under the [MIT License](./LICENSE) (**free for personal, academic, and commercial use** with attribution).
+
+**Third-party weights notice**: This repository does not include or redistribute any DeepSeek-V4.1-Flash model weights or embedding-table excerpts. Your locally mounted official checkpoint remains governed by DeepSeek's respective official model license.
