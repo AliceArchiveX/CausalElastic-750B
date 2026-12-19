@@ -284,7 +284,7 @@ for chunk in resp:
 
 ## Independent Research & Licensing
 
-This is an **independent solo research project**. I am staying independent — I am **not seeking full-time employment and not looking for a core methodology buyout**. This repository releases only the inference engine and baseline anatomy findings; further research built on `748B` single-neuron decoupling will be shared separately at a later stage.
+This is an independent solo research project. This repository releases the inference engine and baseline anatomy findings; further research built on `748B` single-neuron decoupling will be shared separately at a later stage.
 
 The code in this repository is open-sourced under the [MIT License](./LICENSE) (**free for personal, academic, and commercial use** with attribution).
 
