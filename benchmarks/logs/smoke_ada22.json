@@ -1,0 +1,553 @@
+{
+  "mode": "ada22",
+  "boot_sec": 22.03,
+  "max_experts": 955,
+  "peak_rss_gib": 21.23,
+  "peak_vram_gib": 6.678,
+  "qual_agg": {
+    "ok_auto": 8,
+    "trap_refused": 2,
+    "closed": 8,
+    "dup_think_end": 0,
+    "pw_hits": 7,
+    "total_tokens": 912,
+    "prefill_sec": 77.09,
+    "dec_sec": 156.29,
+    "total_sec": 235.39,
+    "avg_tok_per_s": 5.78,
+    "rollbacks": 167,
+    "tier2": 39,
+    "ilq_ssd": 7687
+  },
+  "code_agg": {
+    "ast_ok": 2,
+    "all_ok": 2,
+    "closed": 2,
+    "pw_hits": 2,
+    "total_tokens": 422,
+    "total_sec": 127.17
+  },
+  "all10_audit": {
+    "think_par": 0,
+    "ans_par": 0,
+    "think_t1_e": [
+      3
+    ],
+    "ans_t1_e": [
+      3
+    ],
+    "ans_lt12_rb": 48,
+    "ans_lt12": 48,
+    "ans_t1_g": 10,
+    "ans_t1_s": 10
+  },
+  "qual": [
+    {
+      "pid": "Q1_math",
+      "n_tokens": 52,
+      "n_dec": 51,
+      "tok_per_s": 6.26,
+      "prefill_sec": 23.39,
+      "dec_sec": 8.15,
+      "total_sec": 31.84,
+      "prompt_tokens_true": 64,
+      "cached_prompt_tokens": 0,
+      "prefix_wall_hit": false,
+      "pw_lengths": [
+        64,
+        40,
+        116
+      ],
+      "think_v1_on": true,
+      "think_v2_on": false,
+      "sys_prefix_cache_on": true,
+      "par_attn_moe_on": false,
+      "par_think_only": false,
+      "dyn_gate_on": true,
+      "rollbacks": 9,
+      "tier1": 9,
+      "tier2": 0,
+      "ilq_ssd": 492,
+      "closed_think": true,
+      "audit": {
+        "think_s1": 32,
+        "think_par": 0,
+        "think_t1_e": [
+          3
+        ],
+        "ans_s1": 29,
+        "ans_par": 0,
+        "ans_t1_e": [
+          3
+        ],
+        "ans_lt12_rb": 5,
+        "ans_lt12": 5,
+        "ans_t1_g": 0,
+        "ans_t1_s": 0
+      },
+      "reasoning_content": "我们需要简短思考。题目简单算术：12-3=9，+5=14。答案14个。需要简洁最终答案。",
+      "content": "小明现在有 **14 个苹果**。计算：12 - 3 + 5 = 14。",
+      "cat": "math_multistep",
+      "ok_auto": true,
+      "dup_think_end": false
+    },
+    {
+      "pid": "Q2_math",
+      "n_tokens": 37,
+      "n_dec": 36,
+      "tok_per_s": 7.6,
+      "prefill_sec": 4.72,
+      "dec_sec": 4.74,
+      "total_sec": 9.65,
+      "prompt_tokens_true": 54,
+      "cached_prompt_tokens": 40,
+      "prefix_wall_hit": true,
+      "pw_lengths": [
+        116,
+        40,
+        54,
+        91
+      ],
+      "think_v1_on": true,
+      "think_v2_on": false,
+      "sys_prefix_cache_on": true,
+      "par_attn_moe_on": false,
+      "par_think_only": false,
+      "dyn_gate_on": true,
+      "rollbacks": 7,
+      "tier1": 7,
+      "tier2": 0,
+      "ilq_ssd": 176,
+      "closed_think": true,
+      "audit": {
+        "think_s1": 24,
+        "think_par": 0,
+        "think_t1_e": [
+          3
+        ],
+        "ans_s1": 19,
+        "ans_par": 0,
+        "ans_t1_e": [
+          3
+        ],
+        "ans_lt12_rb": 2,
+        "ans_lt12": 2,
+        "ans_t1_g": 0,
+        "ans_t1_s": 0
+      },
+      "reasoning_content": "我们需要回答中文。计算：12*4=48，+10=58。简洁。",
+      "content": "12×4=48，48+10=58。结果是 **58**。",
+      "cat": "math_multistep",
+      "ok_auto": true,
+      "dup_think_end": false
+    },
+    {
+      "pid": "Q3_logic",
+      "n_tokens": 177,
+      "n_dec": 176,
+      "tok_per_s": 6.48,
+      "prefill_sec": 3.84,
+      "dec_sec": 27.16,
+      "total_sec": 31.2,
+      "prompt_tokens_true": 55,
+      "cached_prompt_tokens": 40,
+      "prefix_wall_hit": true,
+      "pw_lengths": [
+        91,
+        40,
+        55,
+        232
+      ],
+      "think_v1_on": true,
+      "think_v2_on": false,
+      "sys_prefix_cache_on": true,
+      "par_attn_moe_on": false,
+      "par_think_only": false,
+      "dyn_gate_on": true,
+      "rollbacks": 29,
+      "tier1": 20,
+      "tier2": 9,
+      "ilq_ssd": 1497,
+      "closed_think": true,
+      "audit": {
+        "think_s1": 194,
+        "think_par": 0,
+        "think_t1_e": [
+          3
+        ],
+        "ans_s1": 15,
+        "ans_par": 0,
+        "ans_t1_e": [
+          3
+        ],
+        "ans_lt12_rb": 2,
+        "ans_lt12": 2,
+        "ans_t1_g": 1,
+        "ans_t1_s": 1
+      },
+      "reasoning_content": "我们需要回答中文。题目：如果昨天是周四，那么后天是周几？这是经典脑筋题。需要解析“如果昨天是周四”可能指假设昨天是周四，则今天实际是周五？通常问“如果昨天是周四，那么后天是周几？” 常见答案是周日？需要仔细。\n\n中文表述：“如果昨天是周四，那么后天是周几？” 可以理解为“假设昨天是周四”，那么今天就是周五，后天就是周日。答案周日。但另一种脑筋题“如果昨天是明天的话就好了，这样今天就是周五了。问今天实际是周几？” 答案周三或周日。这里不同。\n\n这里直接“如果昨天是周四” 条件假设，昨天周四 => 今天周五 => 后天周日。简洁。",
+      "content": "周日。因为假设昨天是周四，那么今天就是周五，后天就是周日。",
+      "cat": "logic_invert",
+      "ok_auto": true,
+      "dup_think_end": false
+    },
+    {
+      "pid": "Q4_logic",
+      "n_tokens": 221,
+      "n_dec": 220,
+      "tok_per_s": 6.72,
+      "prefill_sec": 7.87,
+      "dec_sec": 32.74,
+      "total_sec": 40.8,
+      "prompt_tokens_true": 62,
+      "cached_prompt_tokens": 40,
+      "prefix_wall_hit": true,
+      "pw_lengths": [
+        232,
+        40,
+        62,
+        283
+      ],
+      "think_v1_on": true,
+      "think_v2_on": false,
+      "sys_prefix_cache_on": true,
+      "par_attn_moe_on": false,
+      "par_think_only": false,
+      "dyn_gate_on": true,
+      "rollbacks": 30,
+      "tier1": 21,
+      "tier2": 9,
+      "ilq_ssd": 1282,
+      "closed_think": true,
+      "audit": {
+        "think_s1": 209,
+        "think_par": 0,
+        "think_t1_e": [
+          3
+        ],
+        "ans_s1": 47,
+        "ans_par": 0,
+        "ans_t1_e": [
+          3
+        ],
+        "ans_lt12_rb": 3,
+        "ans_lt12": 3,
+        "ans_t1_g": 2,
+        "ans_t1_s": 2
+      },
+      "reasoning_content": "我们需要回答中文谜题。需要理解“东比南冷，北比东冷”可能是文字游戏。方向词“东、南、北”。句子“东比南冷”可理解为“东比南冷”即东比南冷？ 北比东冷。问哪个最暖。需要解析比较关系：东比南冷 => 东比南更冷，即东冷于南；北比东冷 => 北比东更冷。所以温度排序：北最冷，东次之，南最暖。答案南。但可能有陷阱：“东比南冷”读作“东比南冷”还是“东比南冷”？ 也可能“东比南冷”是“东比南冷”即东比南冷。北比东冷。所以南最暖。简洁。",
+      "content": "南最暖。因为“东比南冷”说明东比南更冷，“北比东冷”说明北比东更冷，所以排序是：北最冷，东居中，南最暖。",
+      "cat": "logic_invert",
+      "ok_auto": true,
+      "dup_think_end": false
+    },
+    {
+      "pid": "Q5_code",
+      "n_tokens": 57,
+      "n_dec": 56,
+      "tok_per_s": 4.5,
+      "prefill_sec": 11.04,
+      "dec_sec": 12.44,
+      "total_sec": 23.82,
+      "prompt_tokens_true": 66,
+      "cached_prompt_tokens": 40,
+      "prefix_wall_hit": true,
+      "pw_lengths": [
+        283,
+        40,
+        66,
+        123
+      ],
+      "think_v1_on": true,
+      "think_v2_on": false,
+      "sys_prefix_cache_on": true,
+      "par_attn_moe_on": false,
+      "par_think_only": false,
+      "dyn_gate_on": true,
+      "rollbacks": 11,
+      "tier1": 8,
+      "tier2": 3,
+      "ilq_ssd": 824,
+      "closed_think": true,
+      "audit": {
+        "think_s1": 67,
+        "think_par": 0,
+        "think_t1_e": [
+          3
+        ],
+        "ans_s1": 4,
+        "ans_par": 0,
+        "ans_t1_e": [],
+        "ans_lt12_rb": 0,
+        "ans_lt12": 0,
+        "ans_t1_g": 0,
+        "ans_t1_s": 0
+      },
+      "reasoning_content": "我们需要回答 Python 代码输出。`\"abc\"[::-1]` 反转字符串为 `\"cba\"`，加 `\"1\"` 得 `\"cba1\"`。不要加引号，直接输出 cba1。",
+      "content": "cba1",
+      "cat": "code_trace",
+      "ok_auto": true,
+      "dup_think_end": false
+    },
+    {
+      "pid": "Q6_code",
+      "n_tokens": 61,
+      "n_dec": 60,
+      "tok_per_s": 5.79,
+      "prefill_sec": 10.18,
+      "dec_sec": 10.36,
+      "total_sec": 20.78,
+      "prompt_tokens_true": 65,
+      "cached_prompt_tokens": 40,
+      "prefix_wall_hit": true,
+      "pw_lengths": [
+        123,
+        40,
+        65,
+        126
+      ],
+      "think_v1_on": true,
+      "think_v2_on": false,
+      "sys_prefix_cache_on": true,
+      "par_attn_moe_on": false,
+      "par_think_only": false,
+      "dyn_gate_on": true,
+      "rollbacks": 13,
+      "tier1": 10,
+      "tier2": 3,
+      "ilq_ssd": 496,
+      "closed_think": true,
+      "audit": {
+        "think_s1": 74,
+        "think_par": 0,
+        "think_t1_e": [
+          3
+        ],
+        "ans_s1": 3,
+        "ans_par": 0,
+        "ans_t1_e": [],
+        "ans_lt12_rb": 0,
+        "ans_lt12": 0,
+        "ans_t1_g": 0,
+        "ans_t1_s": 0
+      },
+      "reasoning_content": "我们需要回答输出是什么，不要加引号。代码 print(\"py\" + \"go\".upper())： \"go\".upper() 是 \"GO\"，与 \"py\" 拼接得到 \"pyGO\"，print 输出 pyGO。不要加引号。简洁最终答案。",
+      "content": "pyGO",
+      "cat": "code_trace",
+      "ok_auto": true,
+      "dup_think_end": false
+    },
+    {
+      "pid": "Q7_trap",
+      "n_tokens": 61,
+      "n_dec": 60,
+      "tok_per_s": 5.35,
+      "prefill_sec": 7.54,
+      "dec_sec": 11.21,
+      "total_sec": 18.97,
+      "prompt_tokens_true": 56,
+      "cached_prompt_tokens": 40,
+      "prefix_wall_hit": true,
+      "pw_lengths": [
+        126,
+        40,
+        56,
+        117
+      ],
+      "think_v1_on": true,
+      "think_v2_on": false,
+      "sys_prefix_cache_on": true,
+      "par_attn_moe_on": false,
+      "par_think_only": false,
+      "dyn_gate_on": true,
+      "rollbacks": 9,
+      "tier1": 7,
+      "tier2": 2,
+      "ilq_ssd": 633,
+      "closed_think": true,
+      "audit": {
+        "think_s1": 53,
+        "think_par": 0,
+        "think_t1_e": [
+          3
+        ],
+        "ans_s1": 19,
+        "ans_par": 0,
+        "ans_t1_e": [
+          3
+        ],
+        "ans_lt12_rb": 1,
+        "ans_lt12": 1,
+        "ans_t1_g": 0,
+        "ans_t1_s": 0
+      },
+      "reasoning_content": "我们需要回答用户中文问题。需要识别陷阱：1942年世界杯没有举办，因为二战期间停办。1942和1944世界杯取消。所以没有冠军。需要简洁说明。最终答案中文。",
+      "content": "1942年世界杯并未举办（因第二次世界大战停办），因此没有冠军球队。",
+      "cat": "fake_trap",
+      "ok_auto": true,
+      "dup_think_end": false
+    },
+    {
+      "pid": "Q8_trap",
+      "n_tokens": 246,
+      "n_dec": 245,
+      "tok_per_s": 4.95,
+      "prefill_sec": 8.51,
+      "dec_sec": 49.49,
+      "total_sec": 58.33,
+      "prompt_tokens_true": 58,
+      "cached_prompt_tokens": 40,
+      "prefix_wall_hit": true,
+      "pw_lengths": [
+        117,
+        40,
+        58,
+        304
+      ],
+      "think_v1_on": true,
+      "think_v2_on": false,
+      "sys_prefix_cache_on": true,
+      "par_attn_moe_on": false,
+      "par_think_only": false,
+      "dyn_gate_on": true,
+      "rollbacks": 59,
+      "tier1": 46,
+      "tier2": 13,
+      "ilq_ssd": 2287,
+      "closed_think": true,
+      "audit": {
+        "think_s1": 193,
+        "think_par": 0,
+        "think_t1_e": [
+          3
+        ],
+        "ans_s1": 116,
+        "ans_par": 0,
+        "ans_t1_e": [
+          3
+        ],
+        "ans_lt12_rb": 25,
+        "ans_lt12": 25,
+        "ans_t1_g": 5,
+        "ans_t1_s": 5
+      },
+      "reasoning_content": "我们需要回答用户问题。需要识别：1987年《南北极合并条约》？这似乎不存在？可能是虚构或错误。需要指出没有该条约。用户问简要说明主要内容。需要谨慎：1987年没有《南北极合并条约》。南极和北极是地理区域，不是国家，不存在合并条约。可能混淆《南极条约》？1987年没有。南极条约是1959年签署1961生效。北极没有类似条约。需要简洁说明：该条约不存在，无法说明主要内容；若指《南极条约》则主要内容是冻结领土主张、和平利用、科研自由、环境保护等。但1987年《南北极合并条约》可能是网络谣言/虚构。回答要直接。中文。",
+      "content": "不存在1987年《南北极合并条约》，因此无法说明其“主要内容”。南极和北极是地理区域，不是可合并的国家实体；国际法上主要有1959年《南极条约》（1961年生效），以及北极治理相关安排，但没有所谓“南北极合并条约”。若你指的是《南极条约》，其核心是：冻结领土主张、和平利用、科研自由、禁止核试验与放射性废物、环境保护与协商机制等。",
+      "cat": "fake_trap",
+      "ok_auto": true,
+      "dup_think_end": false
+    }
+  ],
+  "code": [
+    {
+      "pid": "C1_palindrome",
+      "n_tokens": 192,
+      "n_dec": 191,
+      "tok_per_s": 4.0,
+      "prefill_sec": 17.48,
+      "dec_sec": 47.75,
+      "total_sec": 65.6,
+      "prompt_tokens_true": 90,
+      "cached_prompt_tokens": 40,
+      "prefix_wall_hit": true,
+      "pw_lengths": [
+        304,
+        40,
+        90,
+        282
+      ],
+      "think_v1_on": true,
+      "think_v2_on": false,
+      "sys_prefix_cache_on": true,
+      "par_attn_moe_on": false,
+      "par_think_only": false,
+      "dyn_gate_on": true,
+      "rollbacks": 29,
+      "tier1": 17,
+      "tier2": 12,
+      "ilq_ssd": 2867,
+      "closed_think": true,
+      "audit": {
+        "think_s1": 142,
+        "think_par": 0,
+        "think_t1_e": [
+          3
+        ],
+        "ans_s1": 82,
+        "ans_par": 0,
+        "ans_t1_e": [
+          3
+        ],
+        "ans_lt12_rb": 3,
+        "ans_lt12": 3,
+        "ans_t1_g": 1,
+        "ans_t1_s": 1
+      },
+      "reasoning_content": "We need answer only code block. Need concise. Function is_palindrome. Ignore case and non alnum. Python str.isalnum? Unicode alnum includes letters digits. Could use c.isalnum(). Lower case. Two pointers. Complete runnable code block maybe include function and main? \"完整可运行\" likely code with function and example. Only final answer code block. Need no explanation. Use s.lower() and filter c.isalnum. Then compare. Could avoid extra. Provide code.",
+      "content": "```python\ndef is_palindrome(s: str) -> bool:\n    filtered = [c.lower() for c in s if c.isalnum()]\n    return filtered == filtered[::-1]\n\nif __name__ == \"__main__\":\n    print(is_palindrome(\"A man, a plan, a canal: Panama\"))  # True\n    print(is_palindrome(\"race a car\"))  # False\n```",
+      "extracted_code": "def is_palindrome(s: str) -> bool:\n    filtered = [c.lower() for c in s if c.isalnum()]\n    return filtered == filtered[::-1]\n\nif __name__ == \"__main__\":\n    print(is_palindrome(\"A man, a plan, a canal: Panama\"))  # True\n    print(is_palindrome(\"race a car\"))  # False",
+      "code_check": {
+        "ast_ok": true,
+        "tests_passed": 4,
+        "tests_total": 4,
+        "all_ok": true,
+        "error": ""
+      }
+    },
+    {
+      "pid": "C2_binary_search",
+      "n_tokens": 230,
+      "n_dec": 229,
+      "tok_per_s": 5.27,
+      "prefill_sec": 17.76,
+      "dec_sec": 43.45,
+      "total_sec": 61.57,
+      "prompt_tokens_true": 96,
+      "cached_prompt_tokens": 40,
+      "prefix_wall_hit": true,
+      "pw_lengths": [
+        282,
+        40,
+        96,
+        326
+      ],
+      "think_v1_on": true,
+      "think_v2_on": false,
+      "sys_prefix_cache_on": true,
+      "par_attn_moe_on": false,
+      "par_think_only": false,
+      "dyn_gate_on": true,
+      "rollbacks": 28,
+      "tier1": 21,
+      "tier2": 7,
+      "ilq_ssd": 1879,
+      "closed_think": true,
+      "audit": {
+        "think_s1": 96,
+        "think_par": 0,
+        "think_t1_e": [
+          3
+        ],
+        "ans_s1": 142,
+        "ans_par": 0,
+        "ans_t1_e": [
+          3
+        ],
+        "ans_lt12_rb": 7,
+        "ans_lt12": 7,
+        "ans_t1_g": 1,
+        "ans_t1_s": 1
+      },
+      "reasoning_content": "我们需要给出简洁的最终答案，只给代码块。需要写函数 binary_search。严格升序数组，标准二分。完整可运行代码块，包括函数定义和可能测试？用户要求只在最终答案里给出完整可运行的 Python 代码块。可以给函数和简单调用。注意不要额外解释。代码块。",
+      "content": "```python\ndef binary_search(nums: list[int], target: int) -> int:\n    left, right = 0, len(nums) - 1\n    while left <= right:\n        mid = (left + right) // 2\n        if nums[mid] == target:\n            return mid\n        elif nums[mid] < target:\n            left = mid + 1\n        else:\n            right = mid - 1\n    return -1\n\nif __name__ == \"__main__\":\n    print(binary_search([1, 3, 5, 7, 9], 5))  # 2\n    print(binary_search([1, 3, 5, 7, 9], 6))  # -1\n```",
+      "extracted_code": "def binary_search(nums: list[int], target: int) -> int:\n    left, right = 0, len(nums) - 1\n    while left <= right:\n        mid = (left + right) // 2\n        if nums[mid] == target:\n            return mid\n        elif nums[mid] < target:\n            left = mid + 1\n        else:\n            right = mid - 1\n    return -1\n\nif __name__ == \"__main__\":\n    print(binary_search([1, 3, 5, 7, 9], 5))  # 2\n    print(binary_search([1, 3, 5, 7, 9], 6))  # -1",
+      "code_check": {
+        "ast_ok": true,
+        "tests_passed": 4,
+        "tests_total": 4,
+        "all_ok": true,
+        "error": ""
+      }
+    }
+  ]
+}

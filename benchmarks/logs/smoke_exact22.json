@@ -1,0 +1,48 @@
+{
+  "mode": "exact22",
+  "boot_sec": 19.95,
+  "is_raw": true,
+  "max_experts": 948,
+  "peak_rss_gib": 21.04,
+  "peak_vram_gib": 6.674,
+  "result": {
+    "pid": "P1_zh_explain",
+    "n_tokens": 16,
+    "n_dec": 15,
+    "tok_per_s": 1.61,
+    "prefill_sec": 22.44,
+    "dec_sec": 9.32,
+    "total_sec": 33.32,
+    "prompt_tokens_true": 54,
+    "cached_prompt_tokens": 0,
+    "prefix_wall_hit": false,
+    "pw_lengths": [
+      69
+    ],
+    "think_v1_on": false,
+    "think_v2_on": false,
+    "sys_prefix_cache_on": false,
+    "par_attn_moe_on": false,
+    "par_think_only": false,
+    "dyn_gate_on": false,
+    "rollbacks": 0,
+    "tier1": 0,
+    "tier2": 0,
+    "ilq_ssd": 908,
+    "closed_think": false,
+    "audit": {
+      "think_s1": 15,
+      "think_par": 0,
+      "think_t1_e": [],
+      "ans_s1": 0,
+      "ans_par": 0,
+      "ans_t1_e": [],
+      "ans_lt12_rb": 0,
+      "ans_lt12": 0,
+      "ans_t1_g": 0,
+      "ans_t1_s": 0
+    },
+    "reasoning_content": "我们需要回答中文，通俗解释瑞利散射、路径长度、日落红光。",
+    "content": ""
+  }
+}

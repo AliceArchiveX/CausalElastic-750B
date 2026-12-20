@@ -794,7 +794,7 @@ def pack_expert_from_qbin_slab(
     this loader automatically transposes it back to `[5120, 2304]` before INT4-g128 packing.
     """
     fmt_i = int(fmt)
-    if fmt_i in (FMT_MXFP4, FMT_MXFP4_RAW):
+    if fmt_i == FMT_MXFP4_RAW:
         return pack_expert_from_mxfp4_bytes(q_bytes, device=device, use_ols=use_ols)
     if fmt_i not in (FMT_Q3_G64, FMT_Q2_G64, FMT_Q2_G128):
         raise ValueError(f"Unsupported expert format code: {fmt_i}")
@@ -3223,7 +3223,7 @@ class GpuHotHubBank:
             return old_li, li_n
 
         if self.quant_mode == "mxfp4":
-            if fmt_i not in (FMT_MXFP4, FMT_MXFP4_RAW) or int(raw_u8_cpu.numel()) < EXPERT_TOTAL_BYTES:
+            if fmt_i != FMT_MXFP4_RAW or int(raw_u8_cpu.numel()) < EXPERT_TOTAL_BYTES:
                 return None, None
             assert self.w13_w is not None and self.w13_s is not None
             assert self.w2_w is not None and self.w2_s is not None
@@ -3293,7 +3293,7 @@ class GpuHotHubBank:
             self.slot_map[int(li), int(ei)] = int(slot)
             return slot
         if self.quant_mode == "mxfp4":
-            if fmt_i in (FMT_MXFP4, FMT_MXFP4_RAW):
+            if fmt_i == FMT_MXFP4_RAW:
                 return self.add_expert_from_mxfp4_bytes(li, ei, q_bytes, use_ols=use_ols)
             if fmt_i not in (FMT_Q3_G64, FMT_Q2_G64, FMT_Q2_G128):
                 raise ValueError(f"Unsupported expert format code: {fmt_i}")

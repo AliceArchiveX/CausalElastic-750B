@@ -1,0 +1,120 @@
+{
+  "mode": "ada44",
+  "boot_sec": 33.66,
+  "max_experts": 2246,
+  "par_comp_path": "data/par_comp_1214_r32.pt",
+  "par_comp_info": {
+    "mode": "r32_mom",
+    "layers": [
+      21,
+      22,
+      23,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36
+    ],
+    "n_layers": 14,
+    "vram_mb": 9.16
+  },
+  "peak_rss_gib": 36.55,
+  "peak_vram_gib": 6.673,
+  "prompts": [
+    {
+      "pid": "P1_zh_explain",
+      "n_tokens": 32,
+      "n_dec": 31,
+      "tok_per_s": 7.08,
+      "prefill_sec": 18.69,
+      "dec_sec": 4.38,
+      "total_sec": 23.2,
+      "prompt_tokens_true": 54,
+      "cached_prompt_tokens": 0,
+      "prefix_wall_hit": false,
+      "pw_lengths": [
+        54,
+        26,
+        85
+      ],
+      "think_v1_on": true,
+      "think_v2_on": true,
+      "sys_prefix_cache_on": true,
+      "par_attn_moe_on": true,
+      "par_think_only": true,
+      "dyn_gate_on": true,
+      "rollbacks": 6,
+      "tier1": 6,
+      "tier2": 0,
+      "ilq_ssd": 92,
+      "closed_think": false,
+      "audit": {
+        "think_s1": 37,
+        "think_par": 31,
+        "think_t1_e": [
+          2
+        ],
+        "ans_s1": 0,
+        "ans_par": 0,
+        "ans_t1_e": [],
+        "ans_lt12_rb": 0,
+        "ans_lt12": 0,
+        "ans_t1_g": 0,
+        "ans_t1_s": 0
+      },
+      "reasoning_content": "我们需要用通俗易懂语言解释瑞利散射/大气散射。晴朗天空蓝：太阳光包含各色，蓝光波长短更容易被空气分子散射",
+      "content": ""
+    },
+    {
+      "pid": "P2_en_code",
+      "n_tokens": 32,
+      "n_dec": 31,
+      "tok_per_s": 5.81,
+      "prefill_sec": 14.54,
+      "dec_sec": 5.34,
+      "total_sec": 19.99,
+      "prompt_tokens_true": 61,
+      "cached_prompt_tokens": 26,
+      "prefix_wall_hit": true,
+      "pw_lengths": [
+        85,
+        26,
+        61,
+        92
+      ],
+      "think_v1_on": true,
+      "think_v2_on": true,
+      "sys_prefix_cache_on": true,
+      "par_attn_moe_on": true,
+      "par_think_only": true,
+      "dyn_gate_on": true,
+      "rollbacks": 8,
+      "tier1": 8,
+      "tier2": 0,
+      "ilq_ssd": 288,
+      "closed_think": false,
+      "audit": {
+        "think_s1": 39,
+        "think_par": 31,
+        "think_t1_e": [
+          2
+        ],
+        "ans_s1": 0,
+        "ans_par": 0,
+        "ans_t1_e": [],
+        "ans_lt12_rb": 0,
+        "ans_lt12": 0,
+        "ans_t1_g": 0,
+        "ans_t1_s": 0
+      },
+      "reasoning_content": "The user wants a clean Python function for longest palindromic substring using expand-around-center, plus complexity. Need provide code and brief explanation. Need ensure correctness.",
+      "content": ""
+    }
+  ]
+}

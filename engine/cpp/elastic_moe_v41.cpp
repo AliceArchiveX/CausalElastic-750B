@@ -3577,10 +3577,12 @@ static inline void dot_q2_vnni_4rows_s1(
 
         auto one_row = [&](const uint8_t* pr, float sc, __m256& acc) {
             __m256i b = _mm256_cvtepu8_epi16(_mm_loadu_si128(reinterpret_cast<const __m128i*>(pr + 4)));
-            __m256i s = _mm256_madd_epi16(_mm256_and_si256(b, v_03), x0);
-            s = _mm256_dpwssd_epi32(s, _mm256_and_si256(_mm256_srli_epi16(b, 2), v_03), x1);
-            s = _mm256_dpwssd_epi32(s, _mm256_and_si256(_mm256_srli_epi16(b, 4), v_03), x2);
-            s = _mm256_dpwssd_epi32(s, _mm256_srli_epi16(b, 6), x3);
+            __m256i s = _mm256_add_epi32(
+                _mm256_add_epi32(_mm256_madd_epi16(_mm256_and_si256(b, v_03), x0),
+                                 _mm256_madd_epi16(_mm256_and_si256(_mm256_srli_epi16(b, 2), v_03), x1)),
+                _mm256_add_epi32(_mm256_madd_epi16(_mm256_and_si256(_mm256_srli_epi16(b, 4), v_03), x2),
+                                 _mm256_madd_epi16(_mm256_srli_epi16(b, 6), x3))
+            );
             acc = _mm256_fmadd_ps(_mm256_cvtepi32_ps(s), _mm256_set1_ps(sc * xs), acc);
         };
         one_row(p0, sc0, acc0);

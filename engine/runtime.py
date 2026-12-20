@@ -1614,7 +1614,15 @@ class ElasticV41LocalBackend:
         self._fast_beta_overrides: Dict[int, Tuple[float, float]] = {}
         self._fast_beta_overrides_q2q3: Dict[int, Tuple[float, float]] = {}
         self._rebuild_fast_beta_overrides()
-        self.use_dspark: bool = bool(use_dspark)
+        if bool(use_dspark) and bool(self.turbo_lossy):
+            print(
+                "[CausalElastic-750B] Note: --dspark is only active under --strict-exact; "
+                "skipping DSpark load in Adaptive mode to save VRAM/RAM.",
+                flush=True,
+            )
+            self.use_dspark: bool = False
+        else:
+            self.use_dspark = bool(use_dspark)
         valid_ds_presets = ("diet_balanced", "diet_hq", "diet_tight", "diet_cpu_markov", "fp8_ref")
         self.dspark_diet_preset: str = str(
             dspark_diet_preset if dspark_diet_preset in valid_ds_presets else "diet_balanced"
@@ -1954,11 +1962,28 @@ class ElasticV41LocalBackend:
         self._active_slab_mode = want_slab
         self._last_sparse_preset = ""
 
-        # Re-warm target slabs (excluding GPU-resident Hot-Hubs) and re-attach matching Lookahead + ILQ
+        # Pause lossy GPU Hot-Hubs (e.g. 3.50 bpw q2q3_slab) when switching to Strict Original Precision
+        # so lossy GPU-resident hubs never contaminate MXFP4_RAW exact mode; restore when returning to Adaptive.
+        gh = getattr(runner, "gpu_hot_hubs", None)
+        if gh is not None:
+            if not hasattr(self, "_gpu_hubs_orig_enabled"):
+                self._gpu_hubs_orig_enabled = bool(gh.enabled)
+            if want_slab == "mxfp4_raw" and getattr(gh, "quant_mode", "") != "mxfp4":
+                gh.enabled = False
+                if hasattr(runner, "_ensure_s1_shared_graphs_for_current_mode"):
+                    runner._ensure_s1_shared_graphs_for_current_mode()
+                elif hasattr(runner, "_sync_cpp_gpu_hub_mask"):
+                    runner._sync_cpp_gpu_hub_mask(False)
+            elif want_slab == "q2q3" and bool(getattr(self, "_gpu_hubs_orig_enabled", False)):
+                gh.enabled = True
+
+        # Re-warm target slabs (excluding active GPU-resident Hot-Hubs) and re-attach matching Lookahead + ILQ
         self._preload_full_brain_unmasked_warmup(capture_graphs=False, just_freed_gib=freed_slab_gib)
         self._setup_lookahead_for_active_mode()
-        if hasattr(runner, "_sync_cpp_gpu_hub_mask") and getattr(runner, "gpu_hot_hubs", None) is not None and runner.gpu_hot_hubs.enabled:
-            runner._sync_cpp_gpu_hub_mask(True)
+        if hasattr(runner, "_ensure_s1_shared_graphs_for_current_mode"):
+            runner._ensure_s1_shared_graphs_for_current_mode()
+        elif hasattr(runner, "_sync_cpp_gpu_hub_mask") and gh is not None:
+            runner._sync_cpp_gpu_hub_mask(bool(gh.enabled))
         print(
             f"[CausalElastic-750B] Switched slab mode -> {want_slab.upper()} ({self.prof.quant_scheme_name}) "
             f"in {time.perf_counter() - t_sw0:.2f}s | slots={runner.expert_cache.max_experts} | "

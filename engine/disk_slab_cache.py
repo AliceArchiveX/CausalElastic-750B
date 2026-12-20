@@ -1692,7 +1692,7 @@ class DiskBackedSlabCache(CausalQuantV14ExpertCache):
 
         self._set_io_thread_priority(ilq_overlap)
         loaded_raw = False
-        if getattr(self.cpu_engine, "_lookahead_ready", False) and hasattr(
+        if getattr(self.cpu_engine, "_lookahead_raw_ready", False) and hasattr(
             self.cpu_engine, "read_mxfp4_raw_sync"
         ):
             try:
