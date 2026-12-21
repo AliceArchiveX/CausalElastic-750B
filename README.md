@@ -224,6 +224,7 @@ python -B -m engine.server --model-dir <MODEL_DIR> --engram-dir <OPTIONAL_ENGRAM
 Notes:
 - Omit `--engram-dir` if all 48 official shards are in one folder. You can also set `DEEPSEEK_MODEL_DIR` / `DEEPSEEK_ENGRAM_DIR` (or launch without `--model-dir` and pick your folder in the Web UI).
 - Use `--ram-cap-gb 22.0` on 32 GB machines. Add `--strict-exact` for 0%-compression native `MXFP4` Top-6 baseline parity.
+- **Context Window**: Defaults to **`128K` (`131,072` tokens, 100% GPU-resident in `116.3 MiB` VRAM)** and natively supports **`1M` (`1,048,576` tokens)** by appending `--ctx-len 1048576` to the launch command (and setting your Agent client's Context Window to `1048576`). Note: enabling tiered 1M context adds slight per-step gather overhead and may modestly reduce speed (and spills beyond 128K to a temporary `%TEMP%` page file on 32 GB machines), so it is not recommended on lower-spec setups unless needed.
 - On Windows, double-click a launcher in the repo root (all default to the Dynamic-Precision Adaptive Engine, auto-size VRAM, and support one-click Web UI mode switching):
   - **`启动_智能内存自适配.bat` (Recommended · All Hardware)**: auto-detects any `8 GB+` GPU and `32–512 GB` RAM (e.g., `48 / 64 / 96 / 128 GB` automatically scale to `~68%` of host RAM).
   - `启动_32G低内存模式_22G封顶.bat` (manual `22 GiB` cap for `32 GB` PCs or multitasking; **keep `>= 23–24 GB` FREE RAM before launching** — the engine logs a console warning and shrinks its pool if free RAM is lower).
